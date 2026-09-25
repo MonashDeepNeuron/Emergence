@@ -1,0 +1,6 @@
+<mujoco model="emergence">
+  <option integrator="implicitfast"/>
+  <worldbody>
+    <geom name="ground" type="plane" size="0 0 0.05" rgba="0.812 0.631 0.325 1"/>
+  </worldbody>
+</mujoco>

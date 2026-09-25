@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE
+.idea/
+.vscode/
+.ruff_cache/
+
+# local tests
+prototypes/
+
+# MuJoCo
+MUJOCO_LOG.TXT
