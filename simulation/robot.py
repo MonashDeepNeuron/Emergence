@@ -1,0 +1,75 @@
+import math
+from dataclasses import dataclass
+
+import mujoco
+import numpy as np
+
+
+@dataclass(frozen=True)
+class RobotConfig:
+    chassis_size: tuple = (0.30, 0.18, 0.06)  # metres (length, width, height)
+    chassis_mass: float = 2.4  # kg
+    wheel_radius: float = 0.06
+    wheel_width: float = 0.03
+    wheel_mass: float = 0.1
+    track_width: float = 0.23  # metres between the wheels
+    caster_radius: float = 0.025
+    caster_mass: float = 0.05
+    ground_clearance: float = 0.06
+    wheel_friction: tuple = (1.0, 0.005, 0.0001)
+    chassis_friction: tuple = (1.0, 0.005, 0.0001)
+    caster_friction: tuple = (0.0, 0.0, 0.0)
+    max_wheel_speed: float = 6.0  # rad/s
+    velocity_gain: float = 0.05
+    torque_limit: float = 0.2  # Nm
+
+    @property
+    def body_height(self):
+        return self.ground_clearance + self.chassis_size[2] / 2
+
+
+def add_robot(spec, config):
+    body = spec.worldbody.add_body(name="agent", pos=[0, 0, config.body_height])
+    body.add_freejoint(name="agent_free")
+    body.add_geom(name="chassis", type=mujoco.mjtGeom.mjGEOM_BOX,
+                  size=np.asarray(config.chassis_size) / 2, mass=config.chassis_mass,
+                  priority=1, condim=3, friction=config.chassis_friction)
+    for side, sign in (("left", 1), ("right", -1)):
+        wheel_pos = [config.chassis_size[0] / 4, sign * config.track_width / 2,
+                     config.wheel_radius - config.body_height]
+        wheel = body.add_body(name=side + "_wheel", pos=wheel_pos)
+        wheel.add_joint(name=side + "_joint", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 1, 0])
+        wheel.add_geom(name=side + "_wheel", type=mujoco.mjtGeom.mjGEOM_CYLINDER,
+                       size=[config.wheel_radius, config.wheel_width / 2, 0], zaxis=[0, 1, 0],
+                       mass=config.wheel_mass, priority=1, condim=3, friction=config.wheel_friction)
+        # motor that holds a wheel speed
+        actuator = spec.add_actuator(name=side, target=side + "_joint",
+                                     trntype=mujoco.mjtTrn.mjTRN_JOINT)
+        actuator.set_to_velocity(kv=config.velocity_gain)
+        actuator.ctrllimited = mujoco.mjtLimited.mjLIMITED_TRUE
+        actuator.ctrlrange = [-config.max_wheel_speed, config.max_wheel_speed]
+        actuator.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
+        actuator.forcerange = [-config.torque_limit, config.torque_limit]
+    body.add_geom(name="caster", type=mujoco.mjtGeom.mjGEOM_SPHERE,
+                  pos=[-config.chassis_size[0] / 2, 0, config.caster_radius - config.body_height],
+                  size=[config.caster_radius, 0, 0], mass=config.caster_mass,
+                  priority=1, condim=3, friction=config.caster_friction)
+
+
+class Robot:
+    def __init__(self, model, data, config):
+        self.model = model
+        self.data = data
+        self.config = config
+        self.qpos_start = model.joint("agent_free").qposadr[0]
+        self.dof_start = model.joint("agent_free").dofadr[0]
+        self.actuator_ids = [model.actuator(side).id for side in ("left", "right")]
+
+    def drive(self, action):
+        action = np.asarray(action, dtype=float)
+        self.data.ctrl[self.actuator_ids] = np.clip(action, -1, 1) * self.config.max_wheel_speed
+
+    def place(self, x, y, yaw):
+        self.data.qpos[self.qpos_start:self.qpos_start + 7] = [
+            x, y, self.config.body_height, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]  # w, x, y, z
+        self.data.qvel[self.dof_start:self.dof_start + 6] = 0
