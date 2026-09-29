@@ -16,9 +16,9 @@ MAX_ATTEMPTS = 1000
 
 
 def reset(sim, seed):
-    scenario = generate_scenario(np.random.default_rng(seed), EDGE_MARGIN, SPAWN_CLEARANCE,
-                                 MAX_ATTEMPTS)
-    sim.reset(scenario)
+    rng = np.random.default_rng(seed)
+    scenario = generate_scenario(rng, EDGE_MARGIN, SPAWN_CLEARANCE, MAX_ATTEMPTS)
+    sim.reset(scenario, rng)
     print(f"Seed {seed}: {scenario}")
 
 

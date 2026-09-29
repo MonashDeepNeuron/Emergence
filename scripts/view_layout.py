@@ -16,11 +16,11 @@ def main():
     p.add_argument("--max-attempts", type=int, required=True)
     args = p.parse_args()
 
-    scenario = generate_scenario(np.random.default_rng(args.seed), args.edge_margin,
-                                 args.spawn_clearance, args.max_attempts)
+    rng = np.random.default_rng(args.seed)
+    scenario = generate_scenario(rng, args.edge_margin, args.spawn_clearance, args.max_attempts)
     print(scenario)
     sim = Simulator()
-    sim.reset(scenario)
+    sim.reset(scenario, rng)
     with mujoco.viewer.launch_passive(sim.model, sim.data) as viewer:
         while viewer.is_running():
             viewer.sync()
