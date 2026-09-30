@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+PILE_HEIGHT_PERCENTILE = 95  # pile height ignores the top 5%
+
 
 @dataclass(frozen=True)
 class MaterialConfig:
@@ -64,6 +66,7 @@ class Material:
         joints = [model.joint(f"material_{i}_free") for i in range(config.count)]
         self.qpos_starts = np.array([joint.qposadr[0] for joint in joints])
         self.dof_starts = np.array([joint.dofadr[0] for joint in joints])
+        self.position_ids = np.array([[start, start + 1, start + 2] for start in self.qpos_starts])
         self.linear_ids = np.array([[start, start + 1, start + 2] for start in self.dof_starts])
         self.angular_ids = np.array([[start + 3, start + 4, start + 5] for start in self.dof_starts])
 
@@ -72,8 +75,22 @@ class Material:
         for start, pos in zip(self.qpos_starts, self.column + [x, y, 0] + jitter):
             self.data.qpos[start:start + 7] = [pos[0], pos[1], pos[2], 1, 0, 0, 0]
 
+    def positions(self):
+        return self.data.qpos[self.position_ids]
+
     def residual_speed(self):
         linear = self.data.qvel[self.linear_ids]
         angular = self.data.qvel[self.angular_ids]
         spin_speeds = self.config.radius * np.linalg.norm(angular, axis=1)  # rolling speed
         return float(np.max(np.linalg.norm(linear, axis=1) + spin_speeds))
+
+    def stats(self, scenario, spawn_clearance):
+        """height and spread of the pile"""
+        positions = self.positions()
+        from_pile = np.linalg.norm(positions[:, :2] - [scenario.pile_x, scenario.pile_y], axis=1)
+        from_robot = np.linalg.norm(positions[:, :2] - [scenario.agent_x, scenario.agent_y], axis=1)
+        tops = positions[:, 2] + self.config.radius
+        return {"height": float(np.percentile(tops, PILE_HEIGHT_PERCENTILE)),
+                "spread_radius": float(np.max(from_pile) + self.config.radius),
+                "residual_speed": self.residual_speed(),
+                "materials_near_spawn": int(np.count_nonzero(from_robot < spawn_clearance))}

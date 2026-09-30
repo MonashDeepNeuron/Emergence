@@ -61,8 +61,10 @@ class Robot:
         self.model = model
         self.data = data
         self.config = config
+        self.body_id = model.body("agent").id
         self.qpos_start = model.joint("agent_free").qposadr[0]
         self.dof_start = model.joint("agent_free").dofadr[0]
+        self.wheel_dofs = [model.joint(side + "_joint").dofadr[0] for side in ("left", "right")]
         self.actuator_ids = [model.actuator(side).id for side in ("left", "right")]
 
     def drive(self, action):
@@ -73,3 +75,33 @@ class Robot:
         self.data.qpos[self.qpos_start:self.qpos_start + 7] = [
             x, y, self.config.body_height, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]  # w, x, y, z
         self.data.qvel[self.dof_start:self.dof_start + 6] = 0
+
+    def position(self):
+        return self.data.xpos[self.body_id].copy()
+
+    def yaw(self):
+        rotation = self.data.xmat[self.body_id].reshape(3, 3)
+        return math.atan2(rotation[1, 0], rotation[0, 0])
+
+    def velocity_body(self):
+        """angular then linear velocity in the rover frame"""
+        velocity = np.empty(6)
+        mujoco.mj_objectVelocity(self.model, self.data, mujoco.mjtObj.mjOBJ_BODY,
+                                 self.body_id, velocity, 1)  # 1 = local frame
+        return velocity
+
+    def linear_velocity_body(self):
+        return self.velocity_body()[3:]
+
+    def angular_velocity_body(self):
+        return self.velocity_body()[:3]
+
+    def gravity_body(self):
+        """down direction in the rover frame"""
+        return -self.data.xmat[self.body_id].reshape(3, 3)[2]
+
+    def upright(self):
+        return float(self.data.xmat[self.body_id].reshape(3, 3)[2, 2])  # cos of the tilt angle
+
+    def wheel_speeds(self):
+        return self.data.qvel[self.wheel_dofs].copy()

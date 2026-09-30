@@ -1,7 +1,10 @@
 import math
 from dataclasses import dataclass
 
+import numpy as np
+
 ARENA_SIZE = 6.0
+ARENA_DIAGONAL = ARENA_SIZE * math.sqrt(2)
 
 
 @dataclass(frozen=True)
@@ -11,6 +14,10 @@ class Scenario:
     agent_yaw: float
     pile_x: float
     pile_y: float
+
+
+def outside_arena(points):
+    return np.any(np.abs(points) > ARENA_SIZE / 2, axis=-1)
 
 
 def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
