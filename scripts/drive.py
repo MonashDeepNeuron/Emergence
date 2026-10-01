@@ -4,22 +4,20 @@ from queue import SimpleQueue
 
 import glfw
 import mujoco.viewer
-import numpy as np
 
-from simulation.scenario import generate_scenario
-from simulation.simulator import Simulator
+from envs.env import EmergenceEnv
+from scripts.view_layout import aim_camera
 
 COMMAND_STEP = 0.1
-EDGE_MARGIN = 0.3
-SPAWN_CLEARANCE = 0.5
-MAX_ATTEMPTS = 1000
 
 
-def reset(sim, seed):
-    rng = np.random.default_rng(seed)
-    scenario = generate_scenario(rng, EDGE_MARGIN, SPAWN_CLEARANCE, MAX_ATTEMPTS)
-    sim.reset(scenario, rng)
-    print(f"Seed {seed}: {scenario}")
+def reset(env, seed):
+    _, info = env.reset(seed=seed)
+    term_totals = {}
+    for term in info["reward_terms"]:
+        term_totals[term] = 0.0
+    print(f"Seed {seed}: {info}")
+    return term_totals
 
 
 def main():
@@ -27,14 +25,18 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
     seed = args.seed
-    sim = Simulator()
+    env = EmergenceEnv()
+    sim = env.sim
     keys = SimpleQueue()
     forward = 0.0
     turn = 0.0
     paused = False
-    reset(sim, seed)
+    ended = False
+    total_return = 0.0
+    term_totals = reset(env, seed)
     print("Arrows: throttle/steering; Enter: stop; Space: pause; Backspace: replay; Insert: next seed")
-    with mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=keys.put) as viewer:
+    with env, mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=keys.put) as viewer:
+        aim_camera(viewer)
         while viewer.is_running():
             started = time.perf_counter()
             with viewer.lock():
@@ -57,12 +59,22 @@ def main():
                     elif key in (glfw.KEY_BACKSPACE, glfw.KEY_INSERT):
                         if key == glfw.KEY_INSERT:
                             seed += 1
-                        reset(sim, seed)
+                        term_totals = reset(env, seed)
+                        total_return = 0.0
+                        ended = False
                         forward = 0.0
                         turn = 0.0
                         paused = False
-                if not paused:
-                    sim.step([forward - turn, forward + turn])
+                if not paused and not ended:
+                    action = [forward - turn, forward + turn]
+                    _, reward, terminated, truncated, info = env.step(action)
+                    total_return += reward
+                    for term, value in info["reward_terms"].items():
+                        term_totals[term] += value
+                    ended = terminated or truncated
+                    if ended:
+                        print(f"{info['outcome']}: steps={env.steps}, return={total_return}, terms={term_totals}")
+                        paused = True
             viewer.sync()
             time.sleep(max(0, sim.control_dt - (time.perf_counter() - started)))
 

@@ -2,29 +2,50 @@ import argparse
 import time
 
 import mujoco.viewer
-import numpy as np
 
-from simulation.scenario import generate_scenario
-from simulation.simulator import Simulator
+from envs.env import EmergenceEnv, TaskConfig
+from simulation.scenario import ARENA_SIZE
+
+CAMERA_DISTANCE = 1.5 * ARENA_SIZE
+CAMERA_ELEVATION = -45
+
+
+def aim_camera(viewer):
+    with viewer.lock():
+        viewer.cam.lookat[:] = [0, 0, 0]
+        viewer.cam.distance = CAMERA_DISTANCE
+        viewer.cam.elevation = CAMERA_ELEVATION
 
 
 def main():
     p = argparse.ArgumentParser(description="View a seeded arena layout.")
-    p.add_argument("--seed", type=int, required=True)
-    p.add_argument("--edge-margin", type=float, required=True)
-    p.add_argument("--spawn-clearance", type=float, required=True)
-    p.add_argument("--max-attempts", type=int, required=True)
+    defaults = TaskConfig()
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--edge-margin", type=float, default=defaults.edge_margin)
+    p.add_argument("--spawn-clearance", type=float, default=defaults.spawn_clearance)
+    p.add_argument("--max-attempts", type=int, default=defaults.max_attempts)
+    p.add_argument("--no-settle", action="store_true",
+                   help="Watch the initial material column fall")
     args = p.parse_args()
 
-    rng = np.random.default_rng(args.seed)
-    scenario = generate_scenario(rng, args.edge_margin, args.spawn_clearance, args.max_attempts)
-    print(scenario)
-    sim = Simulator()
-    sim.reset(scenario, rng)
+    config = TaskConfig(edge_margin=args.edge_margin, spawn_clearance=args.spawn_clearance,
+                        max_attempts=args.max_attempts)
+    with EmergenceEnv(task_config=config) as env:
+        _, info = env.reset(seed=args.seed, options={"settle": not args.no_settle})
+        print(info)
+        view(env.sim, args.no_settle)
+
+
+def view(sim, animate):
     with mujoco.viewer.launch_passive(sim.model, sim.data) as viewer:
+        aim_camera(viewer)
         while viewer.is_running():
+            started = time.perf_counter()
+            if animate:
+                with viewer.lock():
+                    sim.step([0, 0])
             viewer.sync()
-            time.sleep(sim.model.opt.timestep)
+            time.sleep(max(0, sim.control_dt - (time.perf_counter() - started)))
 
 
 if __name__ == "__main__":
