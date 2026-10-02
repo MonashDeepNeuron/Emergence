@@ -1,6 +1,44 @@
 <mujoco model="emergence">
   <option integrator="implicitfast" cone="elliptic"/>
+
+  <visual>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.6 0.6 0.6"/>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <texture name="regolith" type="2d" file="regolith_mujoco_1024.png"/>
+    <material name="ground" texture="regolith" texrepeat="0.04 0.04" texuniform="true"/>
+    <texture type="skybox" builtin="gradient" width="1024" height="1024"
+             rgb1="0.02 0.02 0.05" rgb2="0 0 0"
+             mark="random" random="0.002" markrgb="1 1 1"/>
+  </asset>
+
+  <default>
+    <default class="marker">
+      <geom contype="0" conaffinity="0" group="2" rgba="0.08 0.20 0.50 0.15"/>
+      <default class="road">
+        <geom type="box"/>
+      </default>
+    </default>
+  </default>
+
   <worldbody>
-    <geom name="ground" type="plane" size="0 0 0.05" rgba="0.812 0.631 0.325 1"/>
+    <light name="sun" pos="0 0 10" dir="0 0 -1" directional="true"/>
+
+    <geom name="floor" type="plane" size="5 5 0.1" material="ground"/>
+
+    <geom name="west_main_base" class="marker" type="box" pos="-3.2 0 0.002" size="1.1 1.1 0.001"/>
+
+    <geom name="road_east_2" class="road" pos="0.5 0 0.002" size="2.6 0.15 0.001"/>
+    <geom name="east_base_2" class="marker" type="box" pos="3.75 0 0.002" size="0.65 0.65 0.001"/>
+
+    <geom name="road_north_1" class="road" pos="-0.5 0.7 0.002" size="0.15 0.55 0.001"/>
+    <geom name="north_base_1" class="marker" type="box" pos="-0.5 1.85 0.002" size="0.6 0.6 0.001"/>
+
+    <geom name="road_pad" class="road" pos="1.4 -0.725 0.002" size="0.15 0.575 0.001"/>
+    <geom name="landing_pad" class="marker" type="box" pos="1.4 -1.95 0.002" size="0.65 0.65 0.001"/>
+
+    <camera name="overview" pos="0.5 -5.55 6.7" xyaxes="1 0 0 0 0.786 0.618"/>
   </worldbody>
 </mujoco>

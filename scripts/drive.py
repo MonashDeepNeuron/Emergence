@@ -6,7 +6,7 @@ import glfw
 import mujoco.viewer
 
 from envs.env import EmergenceEnv
-from scripts.view_layout import aim_camera
+from scripts.view_layout import follow_robot
 
 COMMAND_STEP = 0.1
 
@@ -36,7 +36,7 @@ def main():
     term_totals = reset(env, seed)
     print("Arrows: throttle/steering; Enter: stop; Space: pause; Backspace: replay; Insert: next seed")
     with env, mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=keys.put) as viewer:
-        aim_camera(viewer)
+        follow_robot(viewer, sim.robot)
         while viewer.is_running():
             started = time.perf_counter()
             with viewer.lock():

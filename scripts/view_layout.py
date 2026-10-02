@@ -4,15 +4,15 @@ import time
 import mujoco.viewer
 
 from envs.env import EmergenceEnv, TaskConfig
-from simulation.scenario import ARENA_SIZE
 
-CAMERA_DISTANCE = 1.5 * ARENA_SIZE
+CAMERA_DISTANCE = 3.0
 CAMERA_ELEVATION = -45
 
 
-def aim_camera(viewer):
+def follow_robot(viewer, robot):
     with viewer.lock():
-        viewer.cam.lookat[:] = [0, 0, 0]
+        viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+        viewer.cam.trackbodyid = robot.body_id
         viewer.cam.distance = CAMERA_DISTANCE
         viewer.cam.elevation = CAMERA_ELEVATION
 
@@ -38,7 +38,7 @@ def main():
 
 def view(sim, animate):
     with mujoco.viewer.launch_passive(sim.model, sim.data) as viewer:
-        aim_camera(viewer)
+        follow_robot(viewer, sim.robot)
         while viewer.is_running():
             started = time.perf_counter()
             if animate:

@@ -18,12 +18,17 @@ class Simulator:
         if material_config is None:
             material_config = MaterialConfig()
         spec = mujoco.MjSpec.from_file(str(WORLD_XML))
-        ground = spec.geom("ground")
-        ground.size = [ARENA_SIZE / 2, ARENA_SIZE / 2, ground.size[2]]
+        floor = spec.geom("floor")
+        floor.size = [ARENA_SIZE / 2, ARENA_SIZE / 2, floor.size[2]]
+        self.target_sizes = {}
+        for geom in spec.geoms:
+            if geom.classname.name in ("marker", "road"):
+                self.target_sizes[geom.name] = (float(geom.size[0]), float(geom.size[1]))
         add_robot(spec, robot_config)
         add_material(spec, material_config)
         self.model = spec.compile()
         self.data = mujoco.MjData(self.model)
+        self.target_geom_ids = {name: self.model.geom(name).id for name in self.target_sizes}
         self.robot = Robot(self.model, self.data, robot_config)
         self.material = Material(self.model, self.data, material_config)
 
@@ -35,6 +40,8 @@ class Simulator:
         mujoco.mj_resetData(self.model, self.data)
         self.robot.place(scenario.agent_x, scenario.agent_y, scenario.agent_yaw)
         self.material.place(scenario.pile_x, scenario.pile_y, rng)
+        for name, (x, y) in scenario.targets.items():
+            self.model.geom_pos[self.target_geom_ids[name], :2] = x, y
         mujoco.mj_forward(self.model, self.data)
         elapsed = 0.0
         calm_time = 0.0
