@@ -1,4 +1,5 @@
 import argparse
+import math
 import time
 from queue import SimpleQueue
 
@@ -9,6 +10,23 @@ from envs.env import EmergenceEnv
 from scripts.view_layout import follow_robot
 
 COMMAND_STEP = 0.1
+AUTO_TURN_GAIN = 1.5
+AUTO_TURN_LIMIT = 0.7
+AUTO_FORWARD = 0.8
+AUTO_HEADING_WINDOW = 0.5  # rad
+
+
+def auto_action(env):
+    robot = env.sim.robot
+    x, y, _ = robot.position()
+    bearing = math.atan2(env.scenario.pile_y - y, env.scenario.pile_x - x)
+    error = (bearing - robot.yaw() + math.pi) % (2 * math.pi) - math.pi  # wrap to [-pi, pi)
+    turn = max(-AUTO_TURN_LIMIT, min(AUTO_TURN_LIMIT, AUTO_TURN_GAIN * error))
+    # only drive when roughly facing the goal
+    forward = 0.0
+    if abs(error) < AUTO_HEADING_WINDOW:
+        forward = AUTO_FORWARD * math.cos(error)
+    return [forward - turn, forward + turn]
 
 
 def reset(env, seed):
@@ -23,6 +41,8 @@ def reset(env, seed):
 def main():
     p = argparse.ArgumentParser(description="Drive the stand-in with the arrow keys.")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--auto", action="store_true",
+                   help="Drive to the pile with a scripted controller")
     args = p.parse_args()
     seed = args.seed
     env = EmergenceEnv()
@@ -67,6 +87,8 @@ def main():
                         paused = False
                 if not paused and not ended:
                     action = [forward - turn, forward + turn]
+                    if args.auto:
+                        action = auto_action(env)
                     _, reward, terminated, truncated, info = env.step(action)
                     total_return += reward
                     for term, value in info["reward_terms"].items():

@@ -21,6 +21,7 @@ class MaterialConfig:
     settle_speed: float = 0.01  # Metres per second
     settle_hold: float = 0.25
     settle_timeout: float = 3.0  # seconds
+    rgba: tuple = (1.0, 0.0, 0.0, 1.0)
 
 
 def column_positions(config):
@@ -53,7 +54,7 @@ def add_material(spec, config):
         body.add_freejoint(name=f"material_{i}_free")
         geom = body.add_geom(type=mujoco.mjtGeom.mjGEOM_SPHERE, size=[config.radius, 0, 0],
                              density=config.density, condim=6, friction=config.friction,
-                             solref=config.solref)
+                             solref=config.solref, rgba=config.rgba)
         geom.solimp[:3] = config.solimp
 
 
