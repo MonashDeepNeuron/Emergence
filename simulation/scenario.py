@@ -10,10 +10,11 @@ BASE_HALVES = (0.65, 0.6)
 PAD_HALF = 0.65
 ROAD_HALF_WIDTH = 0.15
 BASE_COUNT = (2, 4)  # Min and max number of bases
+LAYOUTS = ("main_road", "hub")
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))  # +x, -x, +y, -y
 BASE_NAMES = [f"base_{i}" for i in range(BASE_COUNT[1])]
 PAD_NAME = "landing_pad"
-ROAD_NAMES = [f"road_{i}" for i in range(BASE_COUNT[1])]
+ROAD_NAMES = [f"road_{i}" for i in range(BASE_COUNT[1] + 1)]
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class Scenario:
     pile_x: float
     pile_y: float
     targets: dict = field(default_factory=dict)  # name -> (x, y, half_x, half_y)
+    layout: str = ""
 
 
 def outside_arena(points):
@@ -56,10 +58,16 @@ def _square_beyond(start, direction, length, half_size):
     return start[0] + direction[0] * reach, start[1] + direction[1] * reach, half_size, half_size
 
 
-def _edge_point(rect, direction):
+def _edge_point(rect, direction, offset=0.0):
     x, y, half_x, half_y = rect
     dx, dy = direction
-    return x + dx * half_x, y + dy * half_y
+    edge_x = x + dx * half_x
+    edge_y = y + dy * half_y
+    if dy != 0:
+        edge_x += offset
+    if dx != 0:
+        edge_y += offset
+    return edge_x, edge_y
 
 
 def _room_ahead(point, direction, bound):
@@ -87,18 +95,44 @@ def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
     return True
 
 
-def _build_layout(rng, others, bound, clearance):
+def _build_layout(rng, layout, others, bound, clearance):
     others = [others[i] for i in rng.permutation(len(others))]
     main = BASE_NAMES[0]
     x, y = rng.uniform(-bound + MAIN_BASE_HALF, bound - MAIN_BASE_HALF, size=2)
     pieces = {main: (x, y, MAIN_BASE_HALF, MAIN_BASE_HALF)}
     links = []
     directions = [DIRECTIONS[i] for i in rng.permutation(len(DIRECTIONS))]
-    for (name, half_size), direction in zip(others, directions):
+
+    if layout == "hub":
+        for (name, half_size), direction in zip(others, directions):
+            start = _edge_point(pieces[main], direction)
+            if not _attach_piece(rng, pieces, links, main, start, direction, name, half_size,
+                                 bound, clearance):
+                return None
+    else:
+        direction = directions[0]
         start = _edge_point(pieces[main], direction)
-        if not _attach_piece(rng, pieces, links, main, start, direction, name, half_size,
-                             bound, clearance):
+        room = _room_ahead(start, direction, bound)
+        if room < clearance:
             return None
+        length = rng.uniform(clearance, room)
+        main_road = _unused_road(pieces)
+        pieces[main_road] = _road_rect(start, direction, length)
+        links.append((main, main_road))
+        if rng.random() < 0.5:
+            name, half_size = others.pop()
+            pieces[name] = _square_beyond(start, direction, length, half_size)
+            links.append((main_road, name))
+        first_side = 1 if rng.random() < 0.5 else -1
+        stretch = (length - 2 * ROAD_HALF_WIDTH) / max(len(others), 1)
+        for i, (name, half_size) in enumerate(others):
+            sign = first_side if i % 2 == 0 else -first_side
+            side = (sign * direction[1], sign * direction[0])
+            offset = -length / 2 + ROAD_HALF_WIDTH + stretch * (i + rng.random())
+            start = _edge_point(pieces[main_road], side, offset)
+            if not _attach_piece(rng, pieces, links, main_road, start, side, name, half_size,
+                                 bound, clearance):
+                return None
     return pieces, links
 
 
@@ -125,6 +159,7 @@ def _clear_of_targets(x, y, pieces, clearance):
 def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
     bound = ARENA_SIZE / 2 - edge_margin  # Max x and y for spawning
 
+    layout = LAYOUTS[rng.integers(len(LAYOUTS))]
     base_count = rng.integers(BASE_COUNT[0], BASE_COUNT[1] + 1)
     others = []
     for i in range(1, base_count):
@@ -132,12 +167,13 @@ def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
     others.append((PAD_NAME, PAD_HALF))
     found = False
     for _ in range(max_attempts):
-        result = _build_layout(rng, others, bound, spawn_clearance)
+        # keep trying until it fits
+        result = _build_layout(rng, layout, others, bound, spawn_clearance)
         if result is not None and _layout_fits(result[0], result[1], bound, spawn_clearance):
             found = True
             break
     if not found:
-        raise RuntimeError(f"no layout with {spawn_clearance} m clearances found in {max_attempts} attempts")
+        raise RuntimeError(f"no {layout} layout with {spawn_clearance} m clearances found in {max_attempts} attempts")
     # numpy floats to python floats
     pieces = {}
     for name, rect in result[0].items():
@@ -158,6 +194,6 @@ def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
         if far_from_pile and _clear_of_targets(agent_x, agent_y, pieces, spawn_clearance):
             agent_yaw = rng.uniform(-math.pi, math.pi)
             return Scenario(float(agent_x), float(agent_y), float(agent_yaw),
-                            float(pile_x), float(pile_y), pieces)
+                            float(pile_x), float(pile_y), pieces, layout)
 
     raise RuntimeError(f"no agent start {spawn_clearance} m from the pile and targets found in {max_attempts} attempts")
