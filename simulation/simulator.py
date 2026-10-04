@@ -5,9 +5,12 @@ import mujoco
 
 from simulation.material import Material, MaterialConfig, add_material
 from simulation.robot import Robot, RobotConfig, add_robot
-from simulation.scenario import ARENA_SIZE
+from simulation.scenario import ARENA_SIZE, BASE_NAMES, PAD_NAME, ROAD_NAMES
 
 WORLD_XML = Path(__file__).resolve().parent.parent / "assets" / "world.xml"
+TARGET_NAMES = BASE_NAMES + [PAD_NAME] + ROAD_NAMES
+DECAL_HEIGHT = 0.002  # Just above the floor
+DECAL_HALF_THICKNESS = 0.001
 
 
 class Simulator:
@@ -20,15 +23,22 @@ class Simulator:
         spec = mujoco.MjSpec.from_file(str(WORLD_XML))
         floor = spec.geom("floor")
         floor.size = [ARENA_SIZE / 2, ARENA_SIZE / 2, floor.size[2]]
-        self.target_sizes = {}
-        for geom in spec.geoms:
-            if geom.classname.name in ("marker", "road"):
-                self.target_sizes[geom.name] = (float(geom.size[0]), float(geom.size[1]))
+        # stops the targets flickering in the viewer
+        spec.stat.extent = ARENA_SIZE
+        marker = spec.find_default("marker")
+        road = spec.find_default("road")
+        for name in TARGET_NAMES:
+            default = marker
+            if name in ROAD_NAMES:
+                default = road
+            spec.worldbody.add_geom(default, name=name, type=mujoco.mjtGeom.mjGEOM_BOX,
+                                    pos=[0, 0, DECAL_HEIGHT],
+                                    size=[DECAL_HALF_THICKNESS, DECAL_HALF_THICKNESS, DECAL_HALF_THICKNESS])
         add_robot(spec, robot_config)
         add_material(spec, material_config)
         self.model = spec.compile()
         self.data = mujoco.MjData(self.model)
-        self.target_geom_ids = {name: self.model.geom(name).id for name in self.target_sizes}
+        self.target_geom_ids = {name: self.model.geom(name).id for name in TARGET_NAMES}
         self.robot = Robot(self.model, self.data, robot_config)
         self.material = Material(self.model, self.data, material_config)
 
@@ -40,8 +50,13 @@ class Simulator:
         mujoco.mj_resetData(self.model, self.data)
         self.robot.place(scenario.agent_x, scenario.agent_y, scenario.agent_yaw)
         self.material.place(scenario.pile_x, scenario.pile_y, rng)
-        for name, (x, y) in scenario.targets.items():
-            self.model.geom_pos[self.target_geom_ids[name], :2] = x, y
+        for name, geom in self.target_geom_ids.items():
+            if name in scenario.targets:
+                x, y, half_x, half_y = scenario.targets[name]
+                self.model.geom_pos[geom] = x, y, DECAL_HEIGHT
+                self.model.geom_size[geom] = half_x, half_y, DECAL_HALF_THICKNESS
+            else:
+                self.model.geom_size[geom] = 0
         mujoco.mj_forward(self.model, self.data)
         elapsed = 0.0
         calm_time = 0.0

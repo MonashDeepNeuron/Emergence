@@ -21,7 +21,7 @@ class MaterialConfig:
     settle_speed: float = 0.01  # Metres per second
     settle_hold: float = 0.25
     settle_timeout: float = 3.0  # seconds
-    rgba: tuple = (1.0, 0.0, 0.0, 1.0)
+    rgba: tuple = (1.0, 1.0, 0.0, 1.0)
 
 
 def column_positions(config):

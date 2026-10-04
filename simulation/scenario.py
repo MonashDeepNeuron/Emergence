@@ -5,6 +5,15 @@ import numpy as np
 
 ARENA_SIZE = 10.0  # metres
 ARENA_DIAGONAL = ARENA_SIZE * math.sqrt(2)
+MAIN_BASE_HALF = 1.1  # Half sizes (metres)
+BASE_HALVES = (0.65, 0.6)
+PAD_HALF = 0.65
+ROAD_HALF_WIDTH = 0.15
+BASE_COUNT = (2, 4)  # Min and max number of bases
+DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))  # +x, -x, +y, -y
+BASE_NAMES = [f"base_{i}" for i in range(BASE_COUNT[1])]
+PAD_NAME = "landing_pad"
+ROAD_NAMES = [f"road_{i}" for i in range(BASE_COUNT[1])]
 
 
 @dataclass(frozen=True)
@@ -14,7 +23,7 @@ class Scenario:
     agent_yaw: float
     pile_x: float
     pile_y: float
-    targets: dict = field(default_factory=dict)
+    targets: dict = field(default_factory=dict)  # name -> (x, y, half_x, half_y)
 
 
 def outside_arena(points):
@@ -29,41 +38,115 @@ def _rect_gap(rect, other):
     return math.hypot(gap_x, gap_y)  # 0 if they overlap
 
 
-def _clear_of_targets(x, y, placed, target_sizes, clearance):
-    for name in placed:
-        rect = (placed[name][0], placed[name][1], target_sizes[name][0], target_sizes[name][1])
+def _road_rect(start, direction, length):
+    """rectangle for a road from start along direction"""
+    x, y = start
+    dx, dy = direction
+    if dx != 0:
+        half_x = length / 2
+        half_y = ROAD_HALF_WIDTH
+    else:
+        half_x = ROAD_HALF_WIDTH
+        half_y = length / 2
+    return x + dx * length / 2, y + dy * length / 2, half_x, half_y
+
+
+def _square_beyond(start, direction, length, half_size):
+    reach = length + half_size
+    return start[0] + direction[0] * reach, start[1] + direction[1] * reach, half_size, half_size
+
+
+def _edge_point(rect, direction):
+    x, y, half_x, half_y = rect
+    dx, dy = direction
+    return x + dx * half_x, y + dy * half_y
+
+
+def _room_ahead(point, direction, bound):
+    return bound - (point[0] * direction[0] + point[1] * direction[1])
+
+
+def _unused_road(pieces):
+    for name in ROAD_NAMES:
+        if name not in pieces:
+            return name
+
+
+def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
+                  bound, clearance):
+    """join a base or pad to parent with a road"""
+    room = _room_ahead(start, direction, bound) - 2 * half_size
+    if room < clearance:
+        return None
+    length = rng.uniform(clearance, room)
+    road = _unused_road(pieces)
+    pieces[road] = _road_rect(start, direction, length)
+    links.append((parent, road))
+    pieces[name] = _square_beyond(start, direction, length, half_size)
+    links.append((road, name))
+    return True
+
+
+def _build_layout(rng, others, bound, clearance):
+    others = [others[i] for i in rng.permutation(len(others))]
+    main = BASE_NAMES[0]
+    x, y = rng.uniform(-bound + MAIN_BASE_HALF, bound - MAIN_BASE_HALF, size=2)
+    pieces = {main: (x, y, MAIN_BASE_HALF, MAIN_BASE_HALF)}
+    links = []
+    directions = [DIRECTIONS[i] for i in rng.permutation(len(DIRECTIONS))]
+    for (name, half_size), direction in zip(others, directions):
+        start = _edge_point(pieces[main], direction)
+        if not _attach_piece(rng, pieces, links, main, start, direction, name, half_size,
+                             bound, clearance):
+            return None
+    return pieces, links
+
+
+def _layout_fits(pieces, links, bound, clearance):
+    for x, y, half_x, half_y in pieces.values():
+        if abs(x) + half_x > bound or abs(y) + half_y > bound:
+            return False
+    names = list(pieces)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            joined = (a, b) in links or (b, a) in links
+            if not joined and _rect_gap(pieces[a], pieces[b]) < clearance:
+                return False
+    return True
+
+
+def _clear_of_targets(x, y, pieces, clearance):
+    for rect in pieces.values():
         if _rect_gap((x, y, 0, 0), rect) < clearance:
             return False
     return True
 
 
-def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts, target_sizes):
+def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
     bound = ARENA_SIZE / 2 - edge_margin  # Max x and y for spawning
 
-    placed = {}
-    for name, (half_x, half_y) in target_sizes.items():
-        if half_x > bound or half_y > bound:
-            raise ValueError(f"{name} does not fit in a {ARENA_SIZE} m arena")
-        found = False
-        for _ in range(max_attempts):
-            x, y = rng.uniform((-bound + half_x, -bound + half_y),
-                               (bound - half_x, bound - half_y))
-            clear = True
-            for other in placed:
-                other_rect = (placed[other][0], placed[other][1], target_sizes[other][0], target_sizes[other][1])
-                if _rect_gap((x, y, half_x, half_y), other_rect) < spawn_clearance:
-                    clear = False
-            if clear:
-                placed[name] = (float(x), float(y))
-                found = True
-                break
-        if not found:
-            raise RuntimeError(f"no spot for {name} {spawn_clearance} m from the other targets found in {max_attempts} attempts")
+    base_count = rng.integers(BASE_COUNT[0], BASE_COUNT[1] + 1)
+    others = []
+    for i in range(1, base_count):
+        others.append((BASE_NAMES[i], BASE_HALVES[rng.integers(len(BASE_HALVES))]))
+    others.append((PAD_NAME, PAD_HALF))
+    found = False
+    for _ in range(max_attempts):
+        result = _build_layout(rng, others, bound, spawn_clearance)
+        if result is not None and _layout_fits(result[0], result[1], bound, spawn_clearance):
+            found = True
+            break
+    if not found:
+        raise RuntimeError(f"no layout with {spawn_clearance} m clearances found in {max_attempts} attempts")
+    # numpy floats to python floats
+    pieces = {}
+    for name, rect in result[0].items():
+        pieces[name] = (float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
 
     found = False
     for _ in range(max_attempts):
         pile_x, pile_y = rng.uniform(-bound, bound, size=2)
-        if _clear_of_targets(pile_x, pile_y, placed, target_sizes, spawn_clearance):
+        if _clear_of_targets(pile_x, pile_y, pieces, spawn_clearance):
             found = True
             break
     if not found:
@@ -72,9 +155,9 @@ def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts, target_si
     for _ in range(max_attempts):
         agent_x, agent_y = rng.uniform(-bound, bound, size=2)
         far_from_pile = math.hypot(agent_x - pile_x, agent_y - pile_y) >= spawn_clearance
-        if far_from_pile and _clear_of_targets(agent_x, agent_y, placed, target_sizes, spawn_clearance):
+        if far_from_pile and _clear_of_targets(agent_x, agent_y, pieces, spawn_clearance):
             agent_yaw = rng.uniform(-math.pi, math.pi)
             return Scenario(float(agent_x), float(agent_y), float(agent_yaw),
-                            float(pile_x), float(pile_y), placed)
+                            float(pile_x), float(pile_y), pieces)
 
     raise RuntimeError(f"no agent start {spawn_clearance} m from the pile and targets found in {max_attempts} attempts")

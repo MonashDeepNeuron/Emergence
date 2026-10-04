@@ -73,8 +73,7 @@ class EmergenceEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.scenario = generate_scenario(self.np_random, self.config.edge_margin,
-                                          self.config.spawn_clearance, self.config.max_attempts,
-                                          self.sim.target_sizes)
+                                          self.config.spawn_clearance, self.config.max_attempts)
         self.pile = np.array([self.scenario.pile_x, self.scenario.pile_y])
         settle = True
         if options is not None and "settle" in options:
