@@ -10,11 +10,11 @@ BASE_HALVES = (0.65, 0.6)
 PAD_HALF = 0.65
 ROAD_HALF_WIDTH = 0.15
 BASE_COUNT = (2, 4)  # Min and max number of bases
-LAYOUTS = ("main_road", "hub")
+LAYOUTS = ("main_road", "hub", "tree")
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))  # +x, -x, +y, -y
 BASE_NAMES = [f"base_{i}" for i in range(BASE_COUNT[1])]
 PAD_NAME = "landing_pad"
-ROAD_NAMES = [f"road_{i}" for i in range(BASE_COUNT[1] + 1)]
+ROAD_NAMES = [f"road_{i}" for i in range(2 * BASE_COUNT[1])]  # Up to two roads per base
 
 
 @dataclass(frozen=True)
@@ -81,8 +81,25 @@ def _unused_road(pieces):
 
 
 def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
-                  bound, clearance):
+                  bound, clearance, with_bend):
     """join a base or pad to parent with a road"""
+    if with_bend:
+        room = _room_ahead(start, direction, bound)
+        if room < clearance:
+            return None
+        length = rng.uniform(clearance, room)
+        road = _unused_road(pieces)
+        pieces[road] = _road_rect(start, direction, length)
+        links.append((parent, road))
+        if rng.random() < 0.5:
+            turn = (direction[1], direction[0])
+        else:
+            turn = (-direction[1], -direction[0])
+        # start the second road at the end of the first
+        to_far_end = (direction[0] + direction[1]) * (length / 2 - ROAD_HALF_WIDTH)
+        start = _edge_point(pieces[road], turn, to_far_end)
+        parent = road
+        direction = turn
     room = _room_ahead(start, direction, bound) - 2 * half_size
     if room < clearance:
         return None
@@ -92,7 +109,7 @@ def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
     links.append((parent, road))
     pieces[name] = _square_beyond(start, direction, length, half_size)
     links.append((road, name))
-    return True
+    return direction
 
 
 def _build_layout(rng, layout, others, bound, clearance):
@@ -107,9 +124,9 @@ def _build_layout(rng, layout, others, bound, clearance):
         for (name, half_size), direction in zip(others, directions):
             start = _edge_point(pieces[main], direction)
             if not _attach_piece(rng, pieces, links, main, start, direction, name, half_size,
-                                 bound, clearance):
+                                 bound, clearance, False):
                 return None
-    else:
+    elif layout == "main_road":
         direction = directions[0]
         start = _edge_point(pieces[main], direction)
         room = _room_ahead(start, direction, bound)
@@ -131,8 +148,26 @@ def _build_layout(rng, layout, others, bound, clearance):
             offset = -length / 2 + ROAD_HALF_WIDTH + stretch * (i + rng.random())
             start = _edge_point(pieces[main_road], side, offset)
             if not _attach_piece(rng, pieces, links, main_road, start, side, name, half_size,
-                                 bound, clearance):
+                                 bound, clearance, False):
                 return None
+    else:
+        free_sides = {main: directions}
+        for name, half_size in others:
+            parent = list(free_sides)[rng.integers(len(free_sides))]
+            direction = free_sides[parent].pop()
+            if not free_sides[parent]:
+                del free_sides[parent]
+            start = _edge_point(pieces[parent], direction)
+            with_bend = rng.random() < 0.5
+            arrival = _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
+                                    bound, clearance, with_bend)
+            if not arrival:
+                return None
+            taken = (-arrival[0], -arrival[1])  # side used by the incoming road
+            free_sides[name] = []
+            for i in rng.permutation(len(DIRECTIONS)):
+                if DIRECTIONS[i] != taken:
+                    free_sides[name].append(DIRECTIONS[i])
     return pieces, links
 
 
