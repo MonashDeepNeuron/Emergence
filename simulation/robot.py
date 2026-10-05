@@ -79,8 +79,11 @@ class Robot:
     def position(self):
         return self.data.xpos[self.body_id].copy()
 
+    def rotation(self):
+        return self.data.xmat[self.body_id].reshape(3, 3)
+
     def yaw(self):
-        rotation = self.data.xmat[self.body_id].reshape(3, 3)
+        rotation = self.rotation()
         return math.atan2(rotation[1, 0], rotation[0, 0])
 
     def velocity_body(self):
@@ -98,10 +101,10 @@ class Robot:
 
     def gravity_body(self):
         """down direction in the rover frame"""
-        return -self.data.xmat[self.body_id].reshape(3, 3)[2]
+        return -self.rotation()[2]
 
     def upright(self):
-        return float(self.data.xmat[self.body_id].reshape(3, 3)[2, 2])  # cos of the tilt angle
+        return float(self.rotation()[2, 2])  # cos of the tilt angle
 
     def wheel_speeds(self):
         return self.data.qvel[self.wheel_dofs].copy()

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+IDENTITY_QUAT = (1, 0, 0, 0)
 PILE_HEIGHT_PERCENTILE = 95  # pile height ignores the top 5%
 
 
@@ -48,6 +49,22 @@ def column_positions(config):
     return np.asarray(positions)
 
 
+def carry_slots(chassis_size, config):
+    spacing = 2 * config.radius + config.gap
+    # 13 x 8 slots by default
+    count_x = int((chassis_size[0] + config.gap) // spacing)
+    count_y = int((chassis_size[1] + config.gap) // spacing)
+    height = chassis_size[2] / 2 + config.radius + config.gap
+    slots = []
+    for i in range(count_x):
+        for j in range(count_y):
+            x = (i - (count_x - 1) / 2) * spacing
+            y = (j - (count_y - 1) / 2) * spacing
+            slots.append((x, y, height))
+    slots.sort(key=lambda slot: math.hypot(slot[0], slot[1]))
+    return np.asarray(slots)
+
+
 def add_material(spec, config):
     for i, pos in enumerate(column_positions(config)):
         body = spec.worldbody.add_body(name=f"material_{i}", pos=pos)
@@ -56,6 +73,10 @@ def add_material(spec, config):
                              density=config.density, condim=6, friction=config.friction,
                              solref=config.solref, rgba=config.rgba)
         geom.solimp[:3] = config.solimp
+        # holds it on the rover when carried
+        spec.add_equality(name=f"material_{i}_carry", type=mujoco.mjtEq.mjEQ_CONNECT,
+                          objtype=mujoco.mjtObj.mjOBJ_BODY, name1="agent",
+                          name2=f"material_{i}", active=False)
 
 
 class Material:
@@ -70,14 +91,36 @@ class Material:
         self.position_ids = np.array([[start, start + 1, start + 2] for start in self.qpos_starts])
         self.linear_ids = np.array([[start, start + 1, start + 2] for start in self.dof_starts])
         self.angular_ids = np.array([[start + 3, start + 4, start + 5] for start in self.dof_starts])
+        self.carry_eq_ids = np.array([model.equality(f"material_{i}_carry").id for i in range(config.count)])
+
+    def _move_material(self, index, pos, keep_rotation=False):
+        qpos = self.qpos_starts[index]
+        dof = self.dof_starts[index]
+        self.data.qpos[qpos:qpos + 3] = pos
+        if not keep_rotation:
+            self.data.qpos[qpos + 3:qpos + 7] = IDENTITY_QUAT
+        self.data.qvel[dof:dof + 6] = 0
 
     def place(self, x, y, rng):
         jitter = rng.uniform(-self.config.jitter, self.config.jitter, self.column.shape)
-        for start, pos in zip(self.qpos_starts, self.column + [x, y, 0] + jitter):
-            self.data.qpos[start:start + 7] = [pos[0], pos[1], pos[2], 1, 0, 0, 0]
+        for i, pos in enumerate(self.column + [x, y, 0] + jitter):
+            self._move_material(i, pos)
 
     def positions(self):
         return self.data.qpos[self.position_ids]
+
+    def carried(self):
+        return self.data.eq_active[self.carry_eq_ids].astype(bool)
+
+    def carried_count(self):
+        return int(np.count_nonzero(self.carried()))
+
+    def load(self, indices, pos, rotation, slots):
+        for i, slot in zip(indices, slots):
+            self._move_material(i, pos + rotation @ slot, keep_rotation=True)
+            carry = self.carry_eq_ids[i]
+            self.model.eq_data[carry, :6] = [slot[0], slot[1], slot[2], 0, 0, 0]  # slot position on the robot
+            self.data.eq_active[carry] = 1
 
     def residual_speed(self):
         linear = self.data.qvel[self.linear_ids]

@@ -2,8 +2,9 @@ import math
 from pathlib import Path
 
 import mujoco
+import numpy as np
 
-from simulation.material import Material, MaterialConfig, add_material
+from simulation.material import Material, MaterialConfig, add_material, carry_slots
 from simulation.robot import Robot, RobotConfig, add_robot
 from simulation.scenario import ARENA_SIZE, BASE_NAMES, PAD_NAME, ROAD_NAMES
 
@@ -41,6 +42,7 @@ class Simulator:
         self.target_geom_ids = {name: self.model.geom(name).id for name in TARGET_NAMES}
         self.robot = Robot(self.model, self.data, robot_config)
         self.material = Material(self.model, self.data, material_config)
+        self.carry_slots = carry_slots(robot_config.chassis_size, material_config)
 
     @property
     def control_dt(self):
@@ -75,6 +77,16 @@ class Simulator:
         self.data.time = 0.0  # don't count the settling time
         return {"settled": calm_time >= config.settle_hold, "settle_time": elapsed,
                 "residual_speed": self.material.residual_speed()}
+
+    def carry(self, dist):
+        carried = self.material.carried()
+        pos = self.robot.position()
+        dists = np.linalg.norm(self.material.positions()[:, :2] - pos[:2], axis=1)
+        reachable = list(np.flatnonzero(~carried & (dists <= dist)))
+        reachable.sort(key=lambda index: dists[index])  # nearest first
+        free_slots = self.carry_slots[self.material.carried_count():]
+        self.material.load(reachable[:len(free_slots)], pos, self.robot.rotation(),
+                           free_slots)
 
     def step(self, action):
         self.robot.drive(action)

@@ -26,7 +26,7 @@ def auto_action(env):
     forward = 0.0
     if abs(error) < AUTO_HEADING_WINDOW:
         forward = AUTO_FORWARD * math.cos(error)
-    return [forward - turn, forward + turn]
+    return [forward - turn, forward + turn, 1.0]
 
 
 def reset(env, seed):
@@ -50,11 +50,12 @@ def main():
     keys = SimpleQueue()
     forward = 0.0
     turn = 0.0
+    carry = False
     paused = False
     ended = False
     total_return = 0.0
     term_totals = reset(env, seed)
-    print("Arrows: throttle/steering; Enter: stop; Space: pause; Backspace: replay; Insert: next seed")
+    print("Arrows: throttle/steering; Enter: stop; Space: pause; Backspace: replay; Insert: next seed; Delete: carry")
     with env, mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=keys.put) as viewer:
         follow_robot(viewer, sim.robot)
         while viewer.is_running():
@@ -74,6 +75,8 @@ def main():
                         forward = 0.0
                         turn = 0.0
                         sim.robot.drive([0, 0])
+                    elif key == glfw.KEY_DELETE:
+                        carry = True
                     elif key == glfw.KEY_SPACE:
                         paused = not paused
                     elif key in (glfw.KEY_BACKSPACE, glfw.KEY_INSERT):
@@ -86,16 +89,17 @@ def main():
                         turn = 0.0
                         paused = False
                 if not paused and not ended:
-                    action = [forward - turn, forward + turn]
+                    action = [forward - turn, forward + turn, float(carry)]
                     if args.auto:
                         action = auto_action(env)
+                    carry = False
                     _, reward, terminated, truncated, info = env.step(action)
                     total_return += reward
                     for term, value in info["reward_terms"].items():
                         term_totals[term] += value
                     ended = terminated or truncated
                     if ended:
-                        print(f"{info['outcome']}: steps={env.steps}, return={total_return}, terms={term_totals}")
+                        print(f"{info['outcome']}: steps={env.steps}, return={total_return}, terms={term_totals}, carried={info['carried']}")
                         paused = True
             viewer.sync()
             time.sleep(max(0, sim.control_dt - (time.perf_counter() - started)))

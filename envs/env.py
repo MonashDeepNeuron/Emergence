@@ -7,8 +7,9 @@ import numpy as np
 from simulation.scenario import ARENA_DIAGONAL, generate_scenario, outside_arena
 from simulation.simulator import Simulator
 
-OBSERVATION_SIZE = 12
+OBSERVATION_SIZE = 14
 FAILURES = ("tipped", "out_of_bounds")
+CARRY = 2
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class TaskConfig:
     max_attempts: int = 1000
     reach_distance: float = 0.2
     reach_bonus: float = 1.0
+    carry_distance: float = 0.2  # Metres
     failure_penalty: float = 1.0
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
@@ -34,8 +36,7 @@ class EmergenceEnv(gym.Env):
         self.sim = Simulator(robot_config=robot_config, material_config=material_config,
                              frame_skip=frame_skip)
         clip = self.config.obs_clip
-        # left and right wheel
-        self.action_space = gym.spaces.Box(-1.0, 1.0, (2,), dtype=np.float32)
+        self.action_space = gym.spaces.Box(-1.0, 1.0, (3,), dtype=np.float32)
         self.observation_space = gym.spaces.Box(-clip, clip, (OBSERVATION_SIZE,), dtype=np.float32)
         self.max_steps = math.ceil(self.config.episode_time / self.sim.control_dt)
         self.prev_action = np.zeros(self.action_space.shape, dtype=np.float32)
@@ -52,13 +53,15 @@ class EmergenceEnv(gym.Env):
 
     def _observation(self):
         robot = self.sim.robot
+        material = self.sim.material
         max_speed = robot.config.wheel_radius * robot.config.max_wheel_speed
         max_yaw_rate = 2 * max_speed / robot.config.track_width  # spinning on the spot
         obs = np.concatenate((robot.linear_velocity_body() / max_speed,
                               [robot.angular_velocity_body()[2] / max_yaw_rate],
                               robot.gravity_body(),
                               self._vector_obs(self.pile - robot.position()[:2]),
-                              self.prev_action))
+                              self.prev_action,
+                              [material.carried_count() / material.config.count]))
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
@@ -68,7 +71,8 @@ class EmergenceEnv(gym.Env):
     def _info(self, outcome, reward_terms):
         return {"outcome": outcome, "is_success": outcome == "success",
                 "reward_terms": reward_terms, "distance_to_pile": self._distance_to_pile(),
-                "wheel_speeds": self.sim.robot.wheel_speeds()}
+                "wheel_speeds": self.sim.robot.wheel_speeds(),
+                "carried": self.sim.material.carried_count()}
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -90,7 +94,10 @@ class EmergenceEnv(gym.Env):
     def step(self, action):
         action = np.asarray(action, dtype=np.float64)
         self.prev_action = np.clip(action, -1, 1).astype(np.float32)
-        self.sim.step(self.prev_action)
+        # carry before deposit
+        if self.prev_action[CARRY] > 0:
+            self.sim.carry(self.config.carry_distance)
+        self.sim.step(self.prev_action[:2])
         self.steps += 1
         obs = self._observation()
         outcome = None
