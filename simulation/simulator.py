@@ -43,6 +43,9 @@ class Simulator:
         self.robot = Robot(self.model, self.data, robot_config)
         self.material = Material(self.model, self.data, material_config)
         self.carry_slots = carry_slots(robot_config.chassis_size, material_config)
+        # dump point is behind the caster
+        behind = robot_config.chassis_size[0] / 2 + robot_config.caster_radius + material_config.column_radius + material_config.gap
+        self.dump_offset = np.array([-behind, 0.0, 0.0])
 
     @property
     def control_dt(self):
@@ -87,6 +90,13 @@ class Simulator:
         free_slots = self.carry_slots[self.material.carried_count():]
         self.material.load(reachable[:len(free_slots)], pos, self.robot.rotation(),
                            free_slots)
+
+    def dump_point(self):
+        """spot behind the rover where the load drops"""
+        return (self.robot.position() + self.robot.rotation() @ self.dump_offset)[:2]
+
+    def deposit(self):
+        self.material.unload(self.dump_point())
 
     def step(self, action):
         self.robot.drive(action)

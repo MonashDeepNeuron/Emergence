@@ -122,11 +122,34 @@ class Material:
             self.model.eq_data[carry, :6] = [slot[0], slot[1], slot[2], 0, 0, 0]  # slot position on the robot
             self.data.eq_active[carry] = 1
 
-    def residual_speed(self):
+    def unload(self, centre):
+        carried = self.carried()
+        positions = self.positions()
+        from_centre = np.linalg.norm(positions[:, :2] - centre, axis=1)
+        below = ~carried & (from_centre < self.config.column_radius + self.config.radius)
+        # top of the regolith already there
+        base = 0.0
+        if below.any():
+            base = max(base, np.max(positions[below, 2] + self.config.radius))
+        for i, pos in zip(np.flatnonzero(carried), self.column + [centre[0], centre[1], base]):
+            self._move_material(i, pos)
+        self.data.eq_active[self.carry_eq_ids[carried]] = 0
+
+    def deposited(self, footprints):
+        positions = self.positions()
+        inside = np.zeros(self.config.count, dtype=bool)
+        for x, y, half_x, half_y in footprints:
+            inside |= (np.abs(positions[:, 0] - x) <= half_x) & (np.abs(positions[:, 1] - y) <= half_y)
+        return inside & (self.speeds() < self.config.settle_speed) & ~self.carried()
+
+    def speeds(self):
         linear = self.data.qvel[self.linear_ids]
         angular = self.data.qvel[self.angular_ids]
-        spin_speeds = self.config.radius * np.linalg.norm(angular, axis=1)  # rolling speed
-        return float(np.max(np.linalg.norm(linear, axis=1) + spin_speeds))
+        # Linear + rolling speed
+        return np.linalg.norm(linear, axis=1) + self.config.radius * np.linalg.norm(angular, axis=1)
+
+    def residual_speed(self):
+        return float(np.max(self.speeds()))
 
     def stats(self, scenario, spawn_clearance):
         """height and spread of the pile"""
