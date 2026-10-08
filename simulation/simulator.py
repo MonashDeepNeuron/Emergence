@@ -52,7 +52,9 @@ class Simulator:
         return self.frame_skip * self.model.opt.timestep
 
     def reset(self, scenario, rng, settle=True):
-        # targets have to be placed before mj_resetData when sleeping is on
+        mujoco.mj_resetData(self.model, self.data)
+        self.robot.place(scenario.agent_x, scenario.agent_y, scenario.agent_yaw)
+        self.material.place(scenario.pile_x, scenario.pile_y, rng)
         for name, geom in self.target_geom_ids.items():
             if name in scenario.targets:
                 x, y, half_x, half_y = scenario.targets[name]
@@ -60,9 +62,6 @@ class Simulator:
                 self.model.geom_size[geom] = half_x, half_y, DECAL_HALF_THICKNESS
             else:
                 self.model.geom_size[geom] = 0
-        mujoco.mj_resetData(self.model, self.data)
-        self.robot.place(scenario.agent_x, scenario.agent_y, scenario.agent_yaw)
-        self.material.place(scenario.pile_x, scenario.pile_y, rng)
         mujoco.mj_forward(self.model, self.data)
         elapsed = 0.0
         calm_time = 0.0
