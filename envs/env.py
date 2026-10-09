@@ -30,12 +30,13 @@ class TaskConfig:
 class EmergenceEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, task_config=None, robot_config=None, material_config=None, frame_skip=25):
+    def __init__(self, task_config=None, robot_config=None, material_config=None, frame_skip=25,
+                 sleep_tolerance=None):
         if task_config is None:
             task_config = TaskConfig()
         self.config = task_config
         self.sim = Simulator(robot_config=robot_config, material_config=material_config,
-                             frame_skip=frame_skip)
+                             frame_skip=frame_skip, sleep_tolerance=sleep_tolerance)
         clip = self.config.obs_clip
         # left wheel, right wheel, carry, deposit
         self.action_space = gym.spaces.Box(-1.0, 1.0, (4,), dtype=np.float32)
