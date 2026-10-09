@@ -6,6 +6,7 @@ import numpy as np
 
 from simulation.scenario import ARENA_DIAGONAL, generate_scenario, outside_arena
 from simulation.simulator import Simulator
+from simulation.task import Task
 
 OBSERVATION_SIZE = 19
 FAILURES = ("tipped", "out_of_bounds")
@@ -37,6 +38,7 @@ class EmergenceEnv(gym.Env):
         self.config = task_config
         self.sim = Simulator(robot_config=robot_config, material_config=material_config,
                              frame_skip=frame_skip, sleep_tolerance=sleep_tolerance)
+        self.task = Task(self.sim.material)
         clip = self.config.obs_clip
         # left wheel, right wheel, carry, deposit
         self.action_space = gym.spaces.Box(-1.0, 1.0, (4,), dtype=np.float32)
@@ -60,9 +62,6 @@ class EmergenceEnv(gym.Env):
         offsets = np.clip(point, centres - halves, centres + halves) - point
         return offsets[np.argmin(np.linalg.norm(offsets, axis=1))]
 
-    def _deposited_count(self):
-        return int(np.count_nonzero(self.sim.material.deposited(self.footprints)))
-
     def _observation(self):
         robot = self.sim.robot
         material = self.sim.material
@@ -76,7 +75,7 @@ class EmergenceEnv(gym.Env):
                               self.prev_action,
                               [material.carried_count() / material.config.count],
                               self._vector_obs(to_target),
-                              [self._deposited_count() / material.config.count]))
+                              [self.task.progress()]))
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
@@ -84,11 +83,13 @@ class EmergenceEnv(gym.Env):
         return float(np.linalg.norm(self.sim.robot.position()[:2] - self.pile))
 
     def _info(self, outcome, reward_terms):
+        task_counts = self.task.counts()
         return {"outcome": outcome, "is_success": outcome == "success",
                 "reward_terms": reward_terms, "distance_to_pile": self._distance_to_pile(),
                 "wheel_speeds": self.sim.robot.wheel_speeds(),
                 "carried": self.sim.material.carried_count(),
-                "deposited": self._deposited_count()}
+                "deposited": task_counts["deposited"], "task": task_counts,
+                "progress": self.task.progress()}
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -102,6 +103,7 @@ class EmergenceEnv(gym.Env):
         settle_info = self.sim.reset(self.scenario, self.np_random, settle=settle)
         self.steps = 0
         self.prev_action[:] = 0
+        self.task.reset(self.footprints)
         obs = self._observation()
         info = self._info(None, {"deposit": 0.0, "failure": 0.0})
         info.update(scenario=asdict(self.scenario), settle=settle_info,
@@ -117,6 +119,7 @@ class EmergenceEnv(gym.Env):
         if self.prev_action[DEPOSIT] > 0:
             self.sim.deposit()
         self.sim.step(self.prev_action[:2])
+        self.task.update()
         self.steps += 1
         obs = self._observation()
         outcome = None
@@ -124,7 +127,7 @@ class EmergenceEnv(gym.Env):
             outcome = "tipped"
         elif outside_arena(self.sim.robot.position()[:2]):
             outcome = "out_of_bounds"
-        elif self._deposited_count() / self.sim.material.config.count >= self.config.deposit_share:
+        elif self.task.progress() >= self.config.deposit_share:
             outcome = "success"
         terminated = outcome is not None
         truncated = not terminated and self.steps >= self.max_steps
