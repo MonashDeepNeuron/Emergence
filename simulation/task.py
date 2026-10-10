@@ -18,11 +18,14 @@ class Task:
     def update(self):
         carried = self.material.carried()
         self.ever_carried |= carried
-        deposited = self.material.deposited(self.footprints)
+        inside = self.material.inside(self.footprints)
+        at_rest = self.material.speeds() < self.material.config.settle_speed
+        deposited = inside & at_rest & ~carried
         lost = ~carried & ~deposited & outside_arena(self.material.positions()[:, :2])
         loose = ~carried & ~deposited & ~lost
         self.states = {"uncollected": loose & ~self.ever_carried, "carried": carried,
                        "dropped": loose & self.ever_carried, "deposited": deposited, "lost": lost}
+        self.remaining = loose & ~inside
 
     def counts(self):
         return {name: int(np.count_nonzero(self.states[name])) for name in STATES}

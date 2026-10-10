@@ -8,7 +8,7 @@ from simulation.scenario import ARENA_DIAGONAL, generate_scenario, outside_arena
 from simulation.simulator import Simulator
 from simulation.task import Task
 
-OBSERVATION_SIZE = 19
+OBSERVATION_SIZE = 22
 FAILURES = ("tipped", "out_of_bounds")
 CARRY = 2
 DEPOSIT = 3
@@ -26,6 +26,25 @@ class TaskConfig:
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
     obs_clip: float = 5.0
+
+
+def _nearest_edge(point, footprints):
+    """closest point on the edge of a target"""
+    gaps = np.abs(point - footprints[:, :2]) - footprints[:, 2:]
+    outside = np.linalg.norm(np.maximum(gaps, 0), axis=1)
+    dists = outside + np.minimum(gaps.max(axis=1), 0)  # Negative inside a target
+    nearest = np.argmin(dists)
+    centre = footprints[nearest, :2]
+    half = footprints[nearest, 2:]
+    edge = np.clip(point, centre - half, centre + half)
+    if dists[nearest] < 0:
+        # closest edge when inside the target
+        axis = np.argmax(gaps[nearest])
+        if point[axis] >= centre[axis]:
+            edge[axis] = centre[axis] + half[axis]
+        else:
+            edge[axis] = centre[axis] - half[axis]
+    return edge, dists[nearest]
 
 
 class EmergenceEnv(gym.Env):
@@ -47,35 +66,39 @@ class EmergenceEnv(gym.Env):
         self.prev_action = np.zeros(self.action_space.shape, dtype=np.float32)
         self.steps = 0
 
-    def _vector_obs(self, vector):
+    def _vector_obs(self, vector, dist=None):
         """x, y and length of a vector in the rover frame"""
         yaw = self.sim.robot.yaw()
         c = math.cos(yaw)
         s = math.sin(yaw)
-        # rotate into the rover frame
-        in_heading_frame = np.array([c * vector[0] + s * vector[1], -s * vector[0] + c * vector[1]])
-        return [in_heading_frame[0] / ARENA_DIAGONAL, in_heading_frame[1] / ARENA_DIAGONAL, np.linalg.norm(vector) / ARENA_DIAGONAL]
-
-    def _to_nearest_target(self, point):
-        centres = self.footprints[:, :2]
-        halves = self.footprints[:, 2:]
-        offsets = np.clip(point, centres - halves, centres + halves) - point
-        return offsets[np.argmin(np.linalg.norm(offsets, axis=1))]
+        to_heading_frame = np.array([[c, s], [-s, c]])  # world to rover frame
+        if dist is None:
+            dist = np.linalg.norm(vector)
+        in_rover_frame = to_heading_frame @ vector
+        return [in_rover_frame[0] / ARENA_DIAGONAL, in_rover_frame[1] / ARENA_DIAGONAL, dist / ARENA_DIAGONAL]
 
     def _observation(self):
         robot = self.sim.robot
         material = self.sim.material
         max_speed = robot.config.wheel_radius * robot.config.max_wheel_speed
         max_yaw_rate = 2 * max_speed / robot.config.track_width  # spinning on the spot
-        to_target = self._to_nearest_target(robot.position()[:2])
+        materials = material.positions()[self.task.remaining, :2] - robot.position()[:2]
+        centre_of_materials = np.zeros(2)
+        nearest_material = np.zeros(2)
+        if len(materials):
+            centre_of_materials = materials.mean(axis=0)
+            nearest_material = materials[np.argmin(np.linalg.norm(materials, axis=1))]
+        dump_point = self.sim.dump_point()
+        edge, edge_distance = _nearest_edge(dump_point, self.footprints)
         obs = np.concatenate((robot.linear_velocity_body() / max_speed,
                               [robot.angular_velocity_body()[2] / max_yaw_rate],
                               robot.gravity_body(),
-                              self._vector_obs(self.pile - robot.position()[:2]),
+                              self._vector_obs(centre_of_materials),
                               self.prev_action,
                               [material.carried_count() / material.config.count],
-                              self._vector_obs(to_target),
-                              [self.task.progress()]))
+                              self._vector_obs(edge - dump_point, edge_distance),
+                              [self.task.progress()],
+                              self._vector_obs(nearest_material)))
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 

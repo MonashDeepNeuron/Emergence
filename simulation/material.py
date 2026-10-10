@@ -135,12 +135,12 @@ class Material:
             self._move_material(i, pos)
         self.data.eq_active[self.carry_eq_ids[carried]] = 0
 
-    def deposited(self, footprints):
+    def inside(self, footprints):
         positions = self.positions()
         inside = np.zeros(self.config.count, dtype=bool)
         for x, y, half_x, half_y in footprints:
             inside |= (np.abs(positions[:, 0] - x) <= half_x) & (np.abs(positions[:, 1] - y) <= half_y)
-        return inside & (self.speeds() < self.config.settle_speed) & ~self.carried()
+        return inside
 
     def speeds(self):
         linear = self.data.qvel[self.linear_ids]
