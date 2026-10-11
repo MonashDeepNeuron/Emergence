@@ -23,6 +23,9 @@ class TaskConfig:
     deposit_share: float = 0.8  # share of regolith needed for success
     deposit_bonus: float = 1.0
     failure_penalty: float = 1.0
+    carried_potential: float = 0.25
+    deposited_potential: float = 0.5
+    discount: float = 0.999
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
     obs_clip: float = 5.0
@@ -102,6 +105,12 @@ class EmergenceEnv(gym.Env):
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
+    def _potentials(self):
+        carried = np.count_nonzero(self.task.states["carried"])
+        carried_share = carried / self.sim.material.config.count
+        return {"carried": self.config.carried_potential * carried_share,
+                "deposited": self.config.deposited_potential * self.task.progress()}
+
     def _distance_to_pile(self):
         return float(np.linalg.norm(self.sim.robot.position()[:2] - self.pile))
 
@@ -128,7 +137,12 @@ class EmergenceEnv(gym.Env):
         self.prev_action[:] = 0
         self.task.reset(self.footprints)
         obs = self._observation()
-        info = self._info(None, {"deposit": 0.0, "failure": 0.0})
+        self.potentials = self._potentials()
+        # no reward on the first step
+        reward_terms = {"deposit": 0.0, "failure": 0.0}
+        for name in self.potentials:
+            reward_terms[name] = 0.0
+        info = self._info(None, reward_terms)
         info.update(scenario=asdict(self.scenario), settle=settle_info,
                     pile=self.sim.material.stats(self.scenario, self.config.spawn_clearance))
         return obs, info
@@ -156,10 +170,22 @@ class EmergenceEnv(gym.Env):
         truncated = not terminated and self.steps >= self.max_steps
         if truncated:
             outcome = "timeout"
+        # No potential after a terminal state
+        if terminated:
+            potentials = {}
+            for name in self.potentials:
+                potentials[name] = 0.0
+        else:
+            potentials = self._potentials()
         reward_terms = {"deposit": 0.0, "failure": 0.0}
         if outcome == "success":
             reward_terms["deposit"] = self.config.deposit_bonus
         if outcome in FAILURES:
             reward_terms["failure"] = -self.config.failure_penalty
+        # reward is the change in each potential
+        for name in potentials:
+            change = self.config.discount * potentials[name] - self.potentials[name]
+            reward_terms[name] = float(change)
+        self.potentials = potentials
         reward = float(sum(reward_terms.values()))
         return obs, reward, terminated, truncated, self._info(outcome, reward_terms)
