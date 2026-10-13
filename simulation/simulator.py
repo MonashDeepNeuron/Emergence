@@ -15,7 +15,7 @@ DECAL_HALF_THICKNESS = 0.001
 
 
 class Simulator:
-    def __init__(self, robot_config=None, material_config=None, frame_skip=25, sleep_tolerance=None):
+    def __init__(self, robot_config=None, material_config=None, frame_skip=25, sleep_tolerance=0.01):
         self.frame_skip = frame_skip
         if robot_config is None:
             robot_config = RobotConfig()

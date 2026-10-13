@@ -54,7 +54,7 @@ class EmergenceEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, task_config=None, robot_config=None, material_config=None, frame_skip=25,
-                 sleep_tolerance=None):
+                 sleep_tolerance=0.01):
         if task_config is None:
             task_config = TaskConfig()
         self.config = task_config
