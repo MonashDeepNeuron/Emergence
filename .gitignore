@@ -11,5 +11,8 @@ __pycache__/
 # local tests
 prototypes/
 
+# training
+runs/
+
 # MuJoCo
 MUJOCO_LOG.TXT
