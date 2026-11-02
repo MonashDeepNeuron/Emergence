@@ -23,18 +23,25 @@ class TaskConfig:
     deposit_share: float = 0.8  # share of regolith needed for success
     deposit_bonus: float = 1.0
     failure_penalty: float = 1.0
+    approach_potential: float = 0.125  # reward for getting close to the pile
+    haul_margin: float = 0.5  # Metres
     carried_potential: float = 0.25
-    deposited_potential: float = 0.5
-    discount: float = 0.999
+    placed_potential: float = 0.5
+    discount: float = 1.0
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
     obs_clip: float = 5.0
 
 
+def _rect_distances(point, rects):
+    """distance from a point to each rectangle"""
+    gaps = np.abs(point - rects[:, :2]) - rects[:, 2:]
+    return np.linalg.norm(np.maximum(gaps, 0), axis=1), gaps
+
+
 def _nearest_edge(point, footprints):
     """closest point on the edge of a target"""
-    gaps = np.abs(point - footprints[:, :2]) - footprints[:, 2:]
-    outside = np.linalg.norm(np.maximum(gaps, 0), axis=1)
+    outside, gaps = _rect_distances(point, footprints)
     dists = outside + np.minimum(gaps.max(axis=1), 0)  # Negative inside a target
     nearest = np.argmin(dists)
     centre = footprints[nearest, :2]
@@ -105,11 +112,22 @@ class EmergenceEnv(gym.Env):
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
+    def _target_distance(self, point):
+        return np.min(_rect_distances(point, self.footprints)[0])
+
     def _potentials(self):
+        config = self.config
+        count = self.sim.material.config.count
         carried = np.count_nonzero(self.task.states["carried"])
-        carried_share = carried / self.sim.material.config.count
-        return {"carried": self.config.carried_potential * carried_share,
-                "deposited": self.config.deposited_potential * self.task.progress()}
+        materials_left = self.sim.material.positions()[self.task.remaining, :2]
+        dists = np.linalg.norm(materials_left - self.sim.robot.position()[:2], axis=1)
+        free_share = 1 - carried / len(self.sim.carry_slots)
+        closeness = np.sum(1 - free_share * dists / ARENA_DIAGONAL)
+        trip_done = max(1 - self._target_distance(self.sim.dump_point()) / self.trip_length, 0)
+        return {"reach": config.approach_potential * closeness / count,
+                "carried": config.carried_potential * carried / count,
+                "haul": config.approach_potential * trip_done * carried / count,
+                "placed": config.placed_potential * np.count_nonzero(self.task.placed) / count}
 
     def _distance_to_pile(self):
         return float(np.linalg.norm(self.sim.robot.position()[:2] - self.pile))
@@ -129,6 +147,7 @@ class EmergenceEnv(gym.Env):
                                           self.config.spawn_clearance, self.config.max_attempts)
         self.pile = np.array([self.scenario.pile_x, self.scenario.pile_y])
         self.footprints = np.array(list(self.scenario.targets.values()))
+        self.trip_length = self._target_distance(self.pile) + self.config.haul_margin
         settle = True
         if options is not None and "settle" in options:
             settle = options["settle"]

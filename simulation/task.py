@@ -26,6 +26,7 @@ class Task:
         self.states = {"uncollected": loose & ~self.ever_carried, "carried": carried,
                        "dropped": loose & self.ever_carried, "deposited": deposited, "lost": lost}
         self.remaining = loose & ~inside
+        self.placed = inside & ~carried  # Includes regolith still moving
 
     def counts(self):
         return {name: int(np.count_nonzero(self.states[name])) for name in STATES}
