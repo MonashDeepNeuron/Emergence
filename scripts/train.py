@@ -15,8 +15,8 @@ from simulation.material import MaterialConfig
 
 OUTCOMES = ("success", "timeout", "out_of_bounds", "tipped")
 GAMMA = 0.999  # Long episodes (1800 steps)
-N_STEPS = 2048
-BATCH_SIZE = 64
+N_STEPS = 512  # 2048 gave no deposits in 1M steps
+BATCH_SIZE = 256
 EPISODE_WINDOW = 100  # episodes averaged for logging
 
 
