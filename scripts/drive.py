@@ -86,7 +86,7 @@ class Shuttle:
 
 
 def reset(env, seed, auto):
-    _, info = env.reset(seed=seed)
+    obs, info = env.reset(seed=seed)
     term_totals = {}
     for term in info["reward_terms"]:
         term_totals[term] = 0.0
@@ -94,7 +94,7 @@ def reset(env, seed, auto):
     if auto:
         shuttle = Shuttle(env, info["pile"]["spread_radius"])
     print(f"Seed {seed}: {info}")
-    return term_totals, shuttle
+    return obs, term_totals, shuttle
 
 
 def main():
@@ -102,9 +102,15 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--auto", action="store_true",
                    help="Carry the pile to the build targets with a scripted controller")
+    p.add_argument("--policy", help="Run folder written by scripts.train; its policy drives")
     args = p.parse_args()
     seed = args.seed
-    env = EmergenceEnv()
+    if args.policy:
+        from scripts.evaluate import load_policy
+        policy, normalizer = load_policy(args.policy)
+        env = normalizer.envs[0]
+    else:
+        env = EmergenceEnv()
     sim = env.sim
     keys = SimpleQueue()
     forward = 0.0
@@ -114,7 +120,7 @@ def main():
     paused = False
     ended = False
     total_return = 0.0
-    term_totals, shuttle = reset(env, seed, args.auto)
+    obs, term_totals, shuttle = reset(env, seed, args.auto)
     print("Arrows: throttle/steering; Home: stop; Space: pause; Backspace: replay; Enter: next seed; Delete: carry; End: deposit")
     with env, mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=keys.put) as viewer:
         follow_robot(viewer, sim.robot)
@@ -143,7 +149,7 @@ def main():
                 elif key in (glfw.KEY_BACKSPACE, glfw.KEY_ENTER):
                     if key == glfw.KEY_ENTER:
                         seed += 1
-                    term_totals, shuttle = reset(env, seed, args.auto)
+                    obs, term_totals, shuttle = reset(env, seed, args.auto)
                     total_return = 0.0
                     ended = False
                     forward = 0.0
@@ -153,9 +159,12 @@ def main():
                 action = [forward - turn, forward + turn, float(carry), float(deposit)]
                 if args.auto:
                     action = shuttle.action()
+                if args.policy:
+                    normalized = normalizer.normalize_obs(obs)
+                    action = policy.predict(normalized, deterministic=True)[0]
                 carry = False
                 deposit = False
-                _, reward, terminated, truncated, info = env.step(action)
+                obs, reward, terminated, truncated, info = env.step(action)
                 total_return += reward
                 for term, value in info["reward_terms"].items():
                     term_totals[term] += value
