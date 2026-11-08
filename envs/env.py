@@ -4,11 +4,11 @@ from dataclasses import asdict, dataclass
 import gymnasium as gym
 import numpy as np
 
-from simulation.scenario import ARENA_DIAGONAL, generate_scenario, outside_arena
+from simulation.scenario import ARENA_DIAGONAL, ARENA_SIZE, generate_scenario, outside_arena
 from simulation.simulator import Simulator
 from simulation.task import Task
 
-OBSERVATION_SIZE = 22
+OBSERVATION_SIZE = 25
 FAILURES = ("tipped", "out_of_bounds")
 CARRY = 2
 DEPOSIT = 3
@@ -57,6 +57,17 @@ def _nearest_edge(point, footprints):
     return edge, dists[nearest]
 
 
+def _to_arena_edge(point):
+    """vector from a point to the nearest arena wall"""
+    edge_point = point.copy()
+    axis = np.argmax(np.abs(point))
+    if point[axis] >= 0:
+        edge_point[axis] = ARENA_SIZE / 2
+    else:
+        edge_point[axis] = -ARENA_SIZE / 2
+    return edge_point - point
+
+
 class EmergenceEnv(gym.Env):
     metadata = {"render_modes": []}
 
@@ -92,7 +103,9 @@ class EmergenceEnv(gym.Env):
         material = self.sim.material
         max_speed = robot.config.wheel_radius * robot.config.max_wheel_speed
         max_yaw_rate = 2 * max_speed / robot.config.track_width  # spinning on the spot
-        materials = material.positions()[self.task.remaining, :2] - robot.position()[:2]
+        # Hide the regolith when the rover is full
+        has_room = material.carried_count() < len(self.sim.carry_slots)
+        materials = material.positions()[self.task.remaining & has_room, :2] - robot.position()[:2]
         centre_of_materials = np.zeros(2)
         nearest_material = np.zeros(2)
         if len(materials):
@@ -108,7 +121,8 @@ class EmergenceEnv(gym.Env):
                               [material.carried_count() / material.config.count],
                               self._vector_obs(edge - dump_point, edge_distance),
                               [self.task.progress()],
-                              self._vector_obs(nearest_material)))
+                              self._vector_obs(nearest_material),
+                              self._vector_obs(_to_arena_edge(robot.position()[:2]))))
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
