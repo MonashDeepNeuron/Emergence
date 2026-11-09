@@ -85,11 +85,14 @@ class Simulator:
         return {"settled": calm_time >= config.settle_hold, "settle_time": elapsed,
                 "residual_speed": self.material.residual_speed()}
 
-    def carry(self, dist):
+    def carry(self, dist, allowed=None):
         carried = self.material.carried()
         pos = self.robot.position()
         dists = np.linalg.norm(self.material.positions()[:, :2] - pos[:2], axis=1)
-        reachable = list(np.flatnonzero(~carried & (dists <= dist)))
+        can_load = ~carried & (dists <= dist)
+        if allowed is not None:
+            can_load = can_load & allowed
+        reachable = list(np.flatnonzero(can_load))
         reachable.sort(key=lambda index: dists[index])  # nearest first
         free_slots = self.carry_slots[self.material.carried_count():]
         self.material.load(reachable[:len(free_slots)], pos, self.robot.rotation(),

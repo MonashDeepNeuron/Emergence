@@ -20,6 +20,9 @@ class TaskConfig:
     spawn_clearance: float = 0.5  # metres between things at the start
     max_attempts: int = 1000
     carry_distance: float = 0.2  # Metres
+    carry_anywhere: bool = False
+    deposit_anywhere: bool = False
+    deposit_margin: float = 0.08  # Metres inside the target
     deposit_share: float = 0.8  # share of regolith needed for success
     deposit_bonus: float = 1.0
     failure_penalty: float = 1.0
@@ -126,8 +129,9 @@ class EmergenceEnv(gym.Env):
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
-    def _target_distance(self, point):
-        return np.min(_rect_distances(point, self.footprints)[0])
+    def _deposit_zone_distance(self, point):
+        dists, _ = _rect_distances(point, self.deposit_zones)
+        return np.min(dists)
 
     def _potentials(self):
         config = self.config
@@ -137,7 +141,8 @@ class EmergenceEnv(gym.Env):
         dists = np.linalg.norm(materials_left - self.sim.robot.position()[:2], axis=1)
         free_share = 1 - carried / len(self.sim.carry_slots)
         closeness = np.sum(1 - free_share * dists / ARENA_DIAGONAL)
-        trip_done = max(1 - self._target_distance(self.sim.dump_point()) / self.trip_length, 0)
+        to_zone = self._deposit_zone_distance(self.sim.dump_point())
+        trip_done = max(1 - to_zone / self.trip_length, 0)
         return {"reach": config.approach_potential * closeness / count,
                 "carried": config.carried_potential * carried / count,
                 "haul": config.approach_potential * trip_done * carried / count,
@@ -161,7 +166,10 @@ class EmergenceEnv(gym.Env):
                                           self.config.spawn_clearance, self.config.max_attempts)
         self.pile = np.array([self.scenario.pile_x, self.scenario.pile_y])
         self.footprints = np.array(list(self.scenario.targets.values()))
-        self.trip_length = self._target_distance(self.pile) + self.config.haul_margin
+        margin = self.config.deposit_margin
+        # targets shrunk by the margin
+        self.deposit_zones = self.footprints - [0, 0, margin, margin]
+        self.trip_length = self._deposit_zone_distance(self.pile) + self.config.haul_margin
         settle = True
         if options is not None and "settle" in options:
             settle = options["settle"]
@@ -185,9 +193,15 @@ class EmergenceEnv(gym.Env):
         self.prev_action = np.clip(action, -1, 1).astype(np.float32)
         # carry before deposit
         if self.prev_action[CARRY] > 0:
-            self.sim.carry(self.config.carry_distance)
+            allowed = None
+            if not self.config.carry_anywhere:
+                allowed = ~self.sim.material.inside(self.footprints)
+            self.sim.carry(self.config.carry_distance, allowed)
         if self.prev_action[DEPOSIT] > 0:
-            self.sim.deposit()
+            # only dump over a target
+            over_zone = self._deposit_zone_distance(self.sim.dump_point()) == 0
+            if self.config.deposit_anywhere or over_zone:
+                self.sim.deposit()
         self.sim.step(self.prev_action[:2])
         self.task.update()
         self.steps += 1
