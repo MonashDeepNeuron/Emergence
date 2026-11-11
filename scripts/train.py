@@ -1,9 +1,11 @@
 import argparse
 import json
+import threading
 from collections import deque
 from functools import partial
 from pathlib import Path
 
+import gymnasium as gym
 import numpy as np
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
@@ -60,6 +62,35 @@ def log_episodes(logger, episodes):
         logger.record(f"terms/{name}", np.mean([e["terms"][name] for e in episodes]))
 
 
+class BackgroundReset(gym.Wrapper):
+    def __init__(self, make_env):
+        super().__init__(make_env())
+        self.spare = make_env()
+        self.thread = None
+
+    def _reset_spare(self):
+        self.next_reset = self.spare.reset()
+
+    def _start_next_reset(self):
+        self.next_reset = None
+        self.thread = threading.Thread(target=self._reset_spare, daemon=True)
+        self.thread.start()
+
+    def reset(self, *, seed=None, options=None):
+        if self.thread is not None:
+            self.thread.join()
+        if seed is not None or options is not None or self.thread is None:
+            result = self.env.reset(seed=seed, options=options)
+            self.spare.np_random = self.env.np_random.spawn(1)[0]  # separate rng for the spare env
+        else:
+            self.env, self.spare = self.spare, self.env
+            result = self.next_reset
+            if result is None:
+                result = self.env.reset()
+        self._start_next_reset()
+        return result
+
+
 class TaskLog(BaseCallback):
     def __init__(self):
         super().__init__()
@@ -96,7 +127,8 @@ def main():
     p.add_argument("--materials", type=int, default=MaterialConfig().count)
     args = p.parse_args()
     run = Path(args.run)
-    make_env = partial(EmergenceEnv, material_config=MaterialConfig(count=args.materials))
+    make_env = partial(BackgroundReset,
+                       partial(EmergenceEnv, material_config=MaterialConfig(count=args.materials)))
     venv = VecMonitor(SubprocVecEnv([make_env for _ in range(args.envs)]))
     venv = VecNormalize(venv, gamma=GAMMA)
     venv.seed(args.seed)
