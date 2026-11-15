@@ -1,5 +1,6 @@
 import argparse
 import json
+import multiprocessing
 import threading
 from collections import deque
 from functools import partial
@@ -7,10 +8,12 @@ from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
+import torch
 from stable_baselines3 import PPO
-from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
+from stable_baselines3.common.callbacks import CheckpointCallback
 from stable_baselines3.common.logger import configure
-from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor, VecNormalize
+from stable_baselines3.common.policies import ActorCriticPolicy
+from stable_baselines3.common.vec_env import VecEnv, VecNormalize
 
 from envs.env import EmergenceEnv
 from simulation.material import MaterialConfig
@@ -20,14 +23,17 @@ GAMMA = 0.999  # Long episodes (1800 steps)
 N_STEPS = 512  # 2048 gave no deposits in 1M steps
 BATCH_SIZE = 256
 EPISODE_WINDOW = 100  # episodes averaged for logging
+ROLLOUT_FIELDS = ("observations", "actions", "rewards", "starts", "values", "log_probs", "dones")
 
 
 def new_episode():
-    return {"largest_load": 0, "best_progress": 0.0, "closest_to_pile": np.inf,
-            "steps_loaded": 0, "terms": {}}
+    return {"return": 0.0, "length": 0, "largest_load": 0, "best_progress": 0.0,
+            "closest_to_pile": np.inf, "steps_loaded": 0, "terms": {}}
 
 
-def track_episode(ep, info):
+def track_episode(ep, reward, info):
+    ep["return"] += reward
+    ep["length"] += 1
     for name, value in info["reward_terms"].items():
         ep["terms"][name] = ep["terms"].get(name, 0.0) + value
     ep["largest_load"] = max(ep["largest_load"], info["carried"])
@@ -91,28 +97,149 @@ class BackgroundReset(gym.Wrapper):
         return result
 
 
-class TaskLog(BaseCallback):
-    def __init__(self):
-        super().__init__()
+def policy_input(normalizer, obs):
+    normalized = normalizer.normalize_obs(obs)
+    return torch.as_tensor(normalized.reshape(1, -1))
+
+
+def rollout_worker(make_env, seed, pipe):
+    # one thread per worker
+    torch.set_num_threads(1)
+    torch.manual_seed(seed)
+    env = make_env()
+    policy = ActorCriticPolicy(env.observation_space, env.action_space, lambda _: 0.0)
+    obs, _ = env.reset(seed=seed)
+    episode_start = True
+    ep = None
+    pipe.send((env.observation_space, env.action_space, obs))
+    while True:
+        job = pipe.recv()
+        if job is None:
+            break
+        weights, normalizer, steps = job
+        policy.load_state_dict({name: torch.as_tensor(value) for name, value in weights.items()})
+        rollout = {name: [] for name in ROLLOUT_FIELDS}
+        episodes = []
+        with torch.no_grad():
+            for step in range(steps):
+                action, value, log_prob = policy(policy_input(normalizer, obs))
+                action = action[0].numpy()
+                clipped = np.clip(action, env.action_space.low, env.action_space.high)
+                next_obs, reward, terminated, truncated, info = env.step(clipped)
+                done = terminated or truncated
+                record = (obs, action, reward, episode_start, value.item(), log_prob.item(), done)
+                for name, item in zip(ROLLOUT_FIELDS, record):
+                    rollout[name].append(item)
+                if ep is None:
+                    ep = new_episode()
+                track_episode(ep, reward, info)
+                episode_start = done
+                if done:
+                    ep["outcome"] = info["outcome"]
+                    ep["progress"] = info["progress"]
+                    ep["step"] = step
+                    episodes.append(ep)
+                    ep = None
+                    next_obs, _ = env.reset()
+                obs = next_obs
+            last_value = policy.predict_values(policy_input(normalizer, obs)).item()
+        arrays = {name: np.array(items) for name, items in rollout.items()}
+        pipe.send((arrays, last_value, episodes))
+
+
+class RolloutWorkers(VecEnv):  # Only works with WorkerPPO
+    def __init__(self, make_env, count, seed):
+        self.pipes = []
+        self.processes = []
+        for i in range(count):
+            pipe, worker_pipe = multiprocessing.Pipe()
+            process = multiprocessing.Process(target=rollout_worker,
+                                              args=(make_env, seed + i, worker_pipe),
+                                              daemon=True)
+            process.start()
+            self.processes.append(process)
+            self.pipes.append(pipe)
+        greetings = [pipe.recv() for pipe in self.pipes]
+        observation_space, action_space, _ = greetings[0]
+        self.first_observations = [greeting[2] for greeting in greetings]
+        super().__init__(count, observation_space, action_space)
+
+    def reset(self):
+        return np.stack(self.first_observations)
+
+    def rollout(self, weights, normalizer, steps):
+        for pipe in self.pipes:
+            pipe.send((weights, normalizer, steps))
+        return [pipe.recv() for pipe in self.pipes]
+
+    def close(self):
+        for pipe in self.pipes:
+            pipe.send(None)
+        for process in self.processes:
+            process.join()
+
+    # sb3 asks for these
+    def get_attr(self, attr_name, indices=None):
+        return [None] * len(self.pipes)
+
+    def env_is_wrapped(self, wrapper_class, indices=None):
+        return [False] * len(self.pipes)
+
+    def step_async(self, actions):
+        raise NotImplementedError("the workers step their own envs")
+
+    def step_wait(self):
+        raise NotImplementedError("the workers step their own envs")
+
+    def set_attr(self, attr_name, value, indices=None):
+        raise NotImplementedError
+
+    def env_method(self, method_name, *method_args, indices=None, **method_kwargs):
+        raise NotImplementedError
+
+
+# Implemented with Claude. Cuts training time by collecting training results from multiple workers in parallel
+class WorkerPPO(PPO):
+    def _setup_model(self):
+        super()._setup_model()
         self.episodes = deque(maxlen=EPISODE_WINDOW)
 
-    def _on_training_start(self):
-        self.running = [new_episode() for _ in range(self.training_env.num_envs)]
-
-    def _on_step(self):
-        for i, (info, done) in enumerate(zip(self.locals["infos"], self.locals["dones"])):
-            track_episode(self.running[i], info)
-            if done:
-                ep = self.running[i]
-                ep["outcome"] = info["outcome"]
-                ep["progress"] = info["progress"]
-                self.episodes.append(ep)
-                self.running[i] = new_episode()
-        return True
-
-    def _on_rollout_end(self):
+    # adapted from collect_rollouts in sb3
+    def collect_rollouts(self, env, callback, rollout_buffer, n_rollout_steps):
+        self.policy.set_training_mode(False)
+        rollout_buffer.reset()
+        callback.on_rollout_start()
+        weights = {name: value.numpy() for name, value in self.policy.state_dict().items()}
+        rollouts, last_values, episodes = zip(*env.venv.rollout(weights, env, n_rollout_steps))
+        data = {}
+        for name in ROLLOUT_FIELDS:
+            data[name] = np.stack([rollout[name] for rollout in rollouts], axis=1)
+        observations = env.normalize_obs(data["observations"])
+        for step in range(n_rollout_steps):
+            # reward normalisation as in VecNormalize
+            env.returns = env.returns * env.gamma + data["rewards"][step]
+            env.ret_rms.update(env.returns)
+            env.returns[data["dones"][step]] = 0
+            reward = env.normalize_reward(data["rewards"][step])
+            rollout_buffer.add(observations[step], data["actions"][step], reward,
+                               data["starts"][step], torch.as_tensor(data["values"][step]),
+                               torch.as_tensor(data["log_probs"][step]))
+            self.num_timesteps += env.num_envs
+            callback.on_step()
+        env.obs_rms.update(data["observations"].reshape(-1, data["observations"].shape[-1]))
+        rollout_buffer.compute_returns_and_advantage(torch.as_tensor(np.array(last_values)),
+                                                     data["dones"][-1])
+        finished = []
+        for worker_episodes in episodes:
+            finished.extend(worker_episodes)
+        for episode in sorted(finished, key=lambda episode: episode["step"]):
+            self.episodes.append(episode)
+            self.ep_info_buffer.append({"r": episode["return"], "l": episode["length"]})
+            self.ep_success_buffer.append(episode["outcome"] == "success")
         if self.episodes:
             log_episodes(self.logger, self.episodes)
+        callback.on_rollout_end()
+        return True
 
 
 def main():
@@ -129,17 +256,15 @@ def main():
     run = Path(args.run)
     make_env = partial(BackgroundReset,
                        partial(EmergenceEnv, material_config=MaterialConfig(count=args.materials)))
-    venv = VecMonitor(SubprocVecEnv([make_env for _ in range(args.envs)]))
-    venv = VecNormalize(venv, gamma=GAMMA)
-    venv.seed(args.seed)
-    model = PPO("MlpPolicy", venv, gamma=GAMMA, n_steps=N_STEPS, batch_size=BATCH_SIZE,
-                seed=args.seed, device="cpu")
+    venv = VecNormalize(RolloutWorkers(make_env, args.envs, args.seed), gamma=GAMMA)
+    model = WorkerPPO("MlpPolicy", venv, gamma=GAMMA, n_steps=N_STEPS, batch_size=BATCH_SIZE,
+                      seed=args.seed, device="cpu")
     model.set_logger(configure(str(run), ["stdout", "csv"]))
     (run / "settings.json").write_text(json.dumps(vars(args), indent=1))
     # save_freq counts vec env steps
     checkpoints = CheckpointCallback(save_freq=max(args.checkpoint // args.envs, 1),
                                      save_path=str(run / "checkpoints"), save_vecnormalize=True)
-    model.learn(args.timesteps, callback=[TaskLog(), checkpoints])
+    model.learn(args.timesteps, callback=checkpoints)
     model.save(run / "model")
     venv.save(str(run / "vecnormalize.pkl"))
     venv.close()
