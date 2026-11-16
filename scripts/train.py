@@ -210,6 +210,11 @@ class WorkerPPO(PPO):
         rollout_buffer.reset()
         callback.on_rollout_start()
         weights = {name: value.numpy() for name, value in self.policy.state_dict().items()}
+        if self.num_timesteps == 0:
+            # warm up the obs normalisation before the first real rollout
+            warm_up = env.venv.rollout(weights, env, n_rollout_steps)
+            warm_up_observations = [rollout["observations"] for rollout, _, _ in warm_up]
+            env.obs_rms.update(np.concatenate(warm_up_observations))
         rollouts, last_values, episodes = zip(*env.venv.rollout(weights, env, n_rollout_steps))
         data = {}
         for name in ROLLOUT_FIELDS:
