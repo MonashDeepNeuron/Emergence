@@ -23,7 +23,8 @@ GAMMA = 0.999  # Long episodes (1800 steps)
 N_STEPS = 512  # 2048 gave no deposits in 1M steps
 BATCH_SIZE = 256
 EPISODE_WINDOW = 100  # episodes averaged for logging
-ROLLOUT_FIELDS = ("observations", "actions", "rewards", "starts", "values", "log_probs", "dones")
+ROLLOUT_FIELDS = ("observations", "actions", "rewards", "starts", "values", "log_probs",
+                  "bootstraps", "dones")
 
 
 def new_episode():
@@ -127,7 +128,13 @@ def rollout_worker(make_env, seed, pipe):
                 clipped = np.clip(action, env.action_space.low, env.action_space.high)
                 next_obs, reward, terminated, truncated, info = env.step(clipped)
                 done = terminated or truncated
-                record = (obs, action, reward, episode_start, value.item(), log_prob.item(), done)
+                # Bootstrap from the value at a timeout
+                bootstrap = 0.0
+                if truncated:
+                    cut_off = policy_input(normalizer, next_obs)
+                    bootstrap = policy.predict_values(cut_off).item()
+                record = (obs, action, reward, episode_start, value.item(),
+                          log_prob.item(), bootstrap, done)
                 for name, item in zip(ROLLOUT_FIELDS, record):
                     rollout[name].append(item)
                 if ep is None:
@@ -225,7 +232,7 @@ class WorkerPPO(PPO):
             env.returns = env.returns * env.gamma + data["rewards"][step]
             env.ret_rms.update(env.returns)
             env.returns[data["dones"][step]] = 0
-            reward = env.normalize_reward(data["rewards"][step])
+            reward = env.normalize_reward(data["rewards"][step]) + self.gamma * data["bootstraps"][step]
             rollout_buffer.add(observations[step], data["actions"][step], reward,
                                data["starts"][step], torch.as_tensor(data["values"][step]),
                                torch.as_tensor(data["log_probs"][step]))
