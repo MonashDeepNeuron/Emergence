@@ -22,6 +22,8 @@ OUTCOMES = ("success", "timeout", "out_of_bounds", "tipped")
 GAMMA = 0.999  # Long episodes (1800 steps)
 N_STEPS = 512  # 2048 gave no deposits in 1M steps
 BATCH_SIZE = 256
+LEARNING_RATE = 1e-4  # 3e-4 failed on some seeds
+ENT_COEF = 0.01  # 0 failed on some seeds
 EPISODE_WINDOW = 100  # episodes averaged for logging
 ROLLOUT_FIELDS = ("observations", "actions", "rewards", "starts", "values", "log_probs",
                   "bootstraps", "dones")
@@ -270,7 +272,8 @@ def main():
                        partial(EmergenceEnv, material_config=MaterialConfig(count=args.materials)))
     venv = VecNormalize(RolloutWorkers(make_env, args.envs, args.seed), gamma=GAMMA)
     model = WorkerPPO("MlpPolicy", venv, gamma=GAMMA, n_steps=N_STEPS, batch_size=BATCH_SIZE,
-                      seed=args.seed, device="cpu")
+                      learning_rate=LEARNING_RATE, ent_coef=ENT_COEF, seed=args.seed,
+                      device="cpu")
     model.set_logger(configure(str(run), ["stdout", "csv"]))
     (run / "settings.json").write_text(json.dumps(vars(args), indent=1))
     # save_freq counts vec env steps
