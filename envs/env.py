@@ -9,6 +9,8 @@ from simulation.simulator import Simulator
 from simulation.task import Task
 
 OBSERVATION_SIZE = 25
+CAMERA_OBSERVATION_SIZE = OBSERVATION_SIZE + 3  # 3 camera flags
+TARGET_POINT_SPACING = 0.1  # Metres
 FAILURES = ("tipped", "out_of_bounds")
 CARRY = 2
 DEPOSIT = 3
@@ -34,6 +36,7 @@ class TaskConfig:
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
     obs_clip: float = 5.0
+    full_view: bool = False
 
 
 def _rect_distances(point, rects):
@@ -71,6 +74,41 @@ def _to_arena_edge(point):
     return edge_point - point
 
 
+def _grid_points(rect):
+    x, y, half_x, half_y = rect
+    xs = np.linspace(x - half_x, x + half_x, math.ceil(2 * half_x / TARGET_POINT_SPACING) + 1)
+    ys = np.linspace(y - half_y, y + half_y, math.ceil(2 * half_y / TARGET_POINT_SPACING) + 1)
+    points = []
+    for point_y in ys:
+        for point_x in xs:
+            points.append((point_x, point_y, 0.0))
+    return np.array(points)
+
+
+class CameraMemory:
+    def __init__(self, footprints):
+        self.material_ids = np.zeros(0, dtype=int)
+        self.material_positions = np.zeros((0, 2))
+        self.sees_material = False
+        self.last_seen_step = 0
+        self.known_targets = np.zeros(len(footprints), dtype=bool)
+        self.target_points = [_grid_points(rect) for rect in footprints]
+
+    def update(self, robot, positions, materials_left, step):
+        seen = materials_left & robot.in_view(positions)
+        self.sees_material = bool(seen.any())
+        if self.sees_material:
+            self.material_ids = np.flatnonzero(seen)
+            self.material_positions = positions[seen, :2]
+            self.last_seen_step = step
+        for i, points in enumerate(self.target_points):
+            if robot.in_view(points).any():
+                self.known_targets[i] = True
+        # Last seen positions of the regolith still left
+        still_left = materials_left[self.material_ids]
+        return self.material_positions[still_left]
+
+
 class EmergenceEnv(gym.Env):
     metadata = {"render_modes": []}
 
@@ -85,7 +123,8 @@ class EmergenceEnv(gym.Env):
         clip = self.config.obs_clip
         # left wheel, right wheel, carry, deposit
         self.action_space = gym.spaces.Box(-1.0, 1.0, (4,), dtype=np.float32)
-        self.observation_space = gym.spaces.Box(-clip, clip, (OBSERVATION_SIZE,), dtype=np.float32)
+        size = OBSERVATION_SIZE if self.config.full_view else CAMERA_OBSERVATION_SIZE
+        self.observation_space = gym.spaces.Box(-clip, clip, (size,), dtype=np.float32)
         self.max_steps = math.ceil(self.config.episode_time / self.sim.control_dt)
         self.prev_action = np.zeros(self.action_space.shape, dtype=np.float32)
         self.steps = 0
@@ -108,14 +147,25 @@ class EmergenceEnv(gym.Env):
         max_yaw_rate = 2 * max_speed / robot.config.track_width  # spinning on the spot
         # Hide the regolith when the rover is full
         has_room = material.carried_count() < len(self.sim.carry_slots)
-        materials = material.positions()[self.task.remaining & has_room, :2] - robot.position()[:2]
+        materials_left = self.task.remaining & has_room
+        positions = material.positions()
+        if self.config.full_view:
+            materials = positions[materials_left, :2]
+            footprints = self.footprints
+        else:
+            materials = self.camera_memory.update(robot, positions, materials_left, self.steps)
+            footprints = self.footprints[self.camera_memory.known_targets]
+        materials = materials - robot.position()[:2]
         centre_of_materials = np.zeros(2)
         nearest_material = np.zeros(2)
         if len(materials):
             centre_of_materials = materials.mean(axis=0)
             nearest_material = materials[np.argmin(np.linalg.norm(materials, axis=1))]
         dump_point = self.sim.dump_point()
-        edge, edge_distance = _nearest_edge(dump_point, self.footprints)
+        edge = dump_point
+        edge_distance = 0.0
+        if len(footprints):
+            edge, edge_distance = _nearest_edge(dump_point, footprints)
         obs = np.concatenate((robot.linear_velocity_body() / max_speed,
                               [robot.angular_velocity_body()[2] / max_yaw_rate],
                               robot.gravity_body(),
@@ -126,6 +176,13 @@ class EmergenceEnv(gym.Env):
                               [self.task.progress()],
                               self._vector_obs(nearest_material),
                               self._vector_obs(_to_arena_edge(robot.position()[:2]))))
+        if not self.config.full_view:
+            memory = self.camera_memory
+            unseen_steps = self.steps - memory.last_seen_step
+            unseen_time = unseen_steps * self.sim.control_dt / self.config.episode_time
+            camera_flags = [float(memory.sees_material), unseen_time,
+                            float(memory.known_targets.any())]
+            obs = np.concatenate((obs, camera_flags))
         clip = self.config.obs_clip
         return np.clip(obs, -clip, clip).astype(np.float32)
 
@@ -177,6 +234,7 @@ class EmergenceEnv(gym.Env):
         self.steps = 0
         self.prev_action[:] = 0
         self.task.reset(self.footprints)
+        self.camera_memory = CameraMemory(self.footprints)
         obs = self._observation()
         self.potentials = self._potentials()
         # no reward on the first step

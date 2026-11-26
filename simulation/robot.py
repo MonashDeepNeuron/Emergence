@@ -22,6 +22,18 @@ class RobotConfig:
     max_wheel_speed: float = 6.0  # rad/s
     velocity_gain: float = 0.05
     torque_limit: float = 0.2  # Nm
+    camera_fov: float = math.radians(81.3)  # diagonal fov of the sony imx214
+    camera_pixels: tuple = (4208, 3120)
+    camera_mount: tuple = (0.15, 0.0, 0.03)  # Placeholder
+    camera_tilt: float = 0.0  # Placeholder
+
+    @property
+    def camera_tangents(self):
+        """tan of half the horizontal and vertical fov"""
+        width, height = self.camera_pixels
+        # Horizontal and vertical fov from the diagonal
+        per_pixel = math.tan(self.camera_fov / 2) / math.hypot(width, height)
+        return per_pixel * width, per_pixel * height
 
     @property
     def body_height(self):
@@ -105,6 +117,20 @@ class Robot:
 
     def upright(self):
         return float(self.rotation()[2, 2])  # cos of the tilt angle
+
+    def in_view(self, points):
+        rotation = self.rotation()
+        c = math.cos(self.config.camera_tilt)
+        s = math.sin(self.config.camera_tilt)
+        tilt = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+        camera_axes = rotation @ tilt
+        camera_position = self.position() + rotation @ self.config.camera_mount
+        in_camera_frame = (np.asarray(points) - camera_position) @ camera_axes
+        forward = in_camera_frame[:, 0]
+        left = in_camera_frame[:, 1]
+        up = in_camera_frame[:, 2]
+        half_width, half_height = self.config.camera_tangents
+        return (forward > 0) & (np.abs(left) <= half_width * forward) & (np.abs(up) <= half_height * forward)
 
     def wheel_speeds(self):
         return self.data.qvel[self.wheel_dofs].copy()
