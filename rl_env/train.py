@@ -4,7 +4,7 @@ from pathlib import Path
 
 import mujoco.viewer
 import numpy as np
-from env import RoverEnv, LAYOUT
+from env import LAYOUT, RoverEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.env_checker import check_env

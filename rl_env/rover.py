@@ -11,8 +11,8 @@ DROPABLE_LEN = REACHABLE_LEN # max distance, not a fixed one (same idea as REACH
 BLOCK_HALF_LEN = 0.1 # half a block size, the height a placed block sits at otherwise it goes under the floor
 ROBOT_HALF_LEN = 0.3
 ROBOT_HALF_HEIGHT = 0.08
-VIEWABLE_LEN = 2.0
-VIEWABLE_ANGLE = math.pi / 2
+VIEWABLE_LEN = 3.0  
+VIEWABLE_ANGLE = math.pi / 2 
 
 class Rover:
     def __init__(self, model, data, name = "rover", yaw = math.pi / 2, carry = None):

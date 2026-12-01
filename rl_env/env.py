@@ -15,9 +15,9 @@ from rover import (
     Rover,
 )
 
-LAYOUT = Path(__file__).parent / "assets" / "layout_train_1.xml"
+LAYOUT = Path(__file__).parent / "assets" / "layout_train_2.xml"
 
-MAX_STEPS = 2000
+MAX_STEPS_PER_CELL = 135
 
 # actions
 N_ACTIONS = 5
@@ -26,11 +26,12 @@ FORWARD, LEFT, RIGHT, PICK, DROP = range(5)
 
 # rewards
 STEP_COST = -0.005
-STEP_OUT_ARENA = -0.05
+STEP_OUT_ARENA = -0.5
 PICK_MATERIAL_FAIL = -0.1
 PICK_MATERIAL_SUCCESS = 0.1
 DROP_MATERIAL_FAIL = -0.1
 DROP_MATERIAL_SUCCESS = 0.1
+PAD_COMPLETE = 2.0
 COMPLETE = 10.0
 MOVE_TOWARD_MATERIAL_ZONE = 0.05
 MOVE_AWAY_FROM_MATERIAL_ZONE = -0.05
@@ -94,13 +95,23 @@ class RoverEnv(gymnasium.Env):
         self.material_zone_info = _rect(self.model, "material_zone")
 
         # <geom name="target_pad" class="marker" pos="1.8 0 0.002" size="0.5 0.3 0.001"/>
-        self.target_pad_info = _rect(self.model, "target_pad")
+        # self.target_pad_info = _rect(self.model, "target_pad")
+
+        # list[tuple[tuple[float, float], tuple[float, float]] center corr + half size]
+        # pads are geoms, not bodies
+        self.target_pad_infos = [
+            _rect(self.model, self.model.geom(g).name)
+            for g in range(self.model.ngeom)
+            if self.model.geom(g).name.startswith("target_pad_")
+        ]
+
         self.target_cell_len = BLOCK_HALF_LEN * 2
         self.target_grid = {}
 
         self.materials = [m for m in range(self.model.nbody)
                           if self.model.body(m).name.startswith("mat_")] # the ids
 
+        """
         pad_center, pad_half = self.target_pad_info
         target_cell_x0 = pad_center[0] - pad_half[0] + BLOCK_HALF_LEN
         target_cell_y0 = pad_center[1] - pad_half[1] + BLOCK_HALF_LEN
@@ -117,13 +128,46 @@ class RoverEnv(gymnasium.Env):
                     target_cell_x0 + i * self.target_cell_len,
                     target_cell_y0 + j * self.target_cell_len
                 )
+        """
+
+        self.target_grid = {}
+        # self.pad_cells = [] # pad id -> list of its cell keys, to check when a pad is finished
+        target_pad_id = 0
+
+        for pad_center, pad_half in self.target_pad_infos:
+            # self.pad_cells.append([])
+            target_cell_x0 = pad_center[0] - pad_half[0] + BLOCK_HALF_LEN
+            target_cell_y0 = pad_center[1] - pad_half[1] + BLOCK_HALF_LEN
+
+            max_x = round(2 * pad_half[0] / self.target_cell_len)
+            max_y = round(2 * pad_half[1] / self.target_cell_len)
+
+            for i in range(max_x):
+                for j in range(max_y):
+                    self.target_grid[(target_pad_id, i, j)] = (
+                        target_cell_x0 + i * self.target_cell_len,
+                        target_cell_y0 + j * self.target_cell_len
+                    )
+                    # self.pad_cells[target_pad_id].append((target_pad_id, i, j))
+
+            target_pad_id += 1  # noqa: SIM113
+
+        self.max_steps = MAX_STEPS_PER_CELL * len(self.target_grid)
 
         # use sets to store what aterials has been used and which grod has alreasdy occupied
         self.occupied = set()
         self.placed_materials = set()
+        # self.completed_pads = set()
 
-        # 16 fixed values + one per target cell (5 x 3 = 15) -> 31
-        n_obs = 16 + max_x * max_y
+        # 14 fixed values + 2 per pad centre + 3 nearest empty cell (x, y, pad fill) + one per target cell
+        # n_obs = 14 + 2 * len(self.target_pad_infos) + 3 + len(self.target_grid)
+
+        # 14 fixed values + 2 per pad centre + 2 nearest empty cell (ahead, side) + one per target cell
+        # n_obs = 14 + 2 * len(self.target_pad_infos) + 2 + len(self.target_grid)
+
+        # 14 fixed values + 2 per pad centre + 2 nearest empty cell (ahead, side)
+        # + 2 nearest empty cell zoomed in on the drop window (ahead, side) + one per target cell
+        n_obs = 14 + 2 * len(self.target_pad_infos) + 2 + 2 + len(self.target_grid)
         self.observation_space = spaces.Box(-np.inf, np.inf, shape = (n_obs,), dtype = np.float32)
 
 
@@ -161,7 +205,7 @@ class RoverEnv(gymnasium.Env):
         cos_yaw, sin_yaw = math.cos(roby.yaw), math.sin(roby.yaw)
 
         cells = []
-        for cell, (cell_x, cell_y) in self.target_grid.items():
+        for cell, (cell_x, cell_y) in self.target_grid.items(): # items return (key, value)
             if cell in self.occupied: continue
             temp_x = cell_x - roby.x
             temp_y = cell_y - roby.y
@@ -170,6 +214,24 @@ class RoverEnv(gymnasium.Env):
             cells.append((cell, ahead, side))
 
         return cells
+
+    def _ahead_side(self, x: float, y: float) -> tuple[float, float]:
+        """a world point relative to the rover: ahead (+ = in front), side (+ = to the left), same as _camera"""
+        cos_yaw, sin_yaw = math.cos(self.roby.yaw), math.sin(self.roby.yaw)
+        temp_x = x - self.roby.x
+        temp_y = y - self.roby.y
+        return temp_x * cos_yaw + temp_y * sin_yaw, -temp_x * sin_yaw + temp_y * cos_yaw
+
+    def _nearest_empty_cell(self) -> None | tuple[int, int, int]:
+        """the empty cell closest to the rover (any pad), None if every cell is filled"""
+        roby = self.roby
+        nearest = (None, math.inf)
+        for cell, (cell_x, cell_y) in self.target_grid.items():
+            if cell in self.occupied: continue
+            dist = math.dist((cell_x, cell_y), (roby.x, roby.y))
+            if dist < nearest[1]:
+                nearest = (cell, dist)
+        return nearest[0]
 
     def _get_observation(self):
         """
@@ -190,7 +252,7 @@ class RoverEnv(gymnasium.Env):
         arena_half_lens = self.arena_info[1]
         material_zone_center = self.material_zone_info[0]
         # material_zone_half_lens = self.material_zone_info[1]
-        target_pad_center = self.target_pad_info[0]
+        target_pad_centers = [center for (center, _) in self.target_pad_infos]
         # target_pad_half_lens = self.target_pad_info[1]
 
 
@@ -198,12 +260,38 @@ class RoverEnv(gymnasium.Env):
         roby_heading_direction = [math.cos(roby.yaw), math.sin(roby.yaw)]
         roby_carrying = 1.0 if roby.carry != None else 0.0
 
-        seeable_materials = self._camera()
+        # carrying -> it can't pick anyway, so hide the materials (otherwise it looks like a picking situation)
+        seeable_materials = self._camera() if roby.carry == None else []
         check_reachable_material = any(roby._check_reachable(ahead, side) != None for _, ahead, side in seeable_materials)
         check_reachable_material = 1.0 if check_reachable_material == True else 0.0
 
         roby_material_zone_center = [(roby.x - material_zone_center[0]) / arena_half_lens[0], (roby.y - material_zone_center[1]) / arena_half_lens[1]]
-        roby_target_pad_center = [(roby.x - target_pad_center[0]) / arena_half_lens[0], (roby.y - target_pad_center[1]) / arena_half_lens[1]]
+        # flat list: [ahead0, side0, ahead1, side1, ...] relative to the rover, so turning changes them
+        roby_target_pad_centers = []
+        for center in target_pad_centers:
+            ahead, side = self._ahead_side(center[0], center[1])
+            roby_target_pad_centers += [ahead / VIEWABLE_LEN, side / VIEWABLE_LEN]
+
+        # where to go next: nearest empty cell (far-field for navigating, near-field zoomed in on the drop window)
+        roby_nearest_empty_cell_view = [0.0, 0.0]
+        roby_nearest_empty_cell_drop = [0.0, 0.0]
+        """
+        	                                        Divided by	                            Used for
+        roby_nearest_empty_cell	       |    VIEWABLE_LEN (3.0)	                | Navigating from far away
+        roby_nearest_empty_cell_drop  |    DROPABLE_LEN (0.55), clipped to ±2	| Lining up the final approach
+        """
+        nearest_cell = self._nearest_empty_cell()
+        if nearest_cell != None:
+            cell_x, cell_y = self.target_grid[nearest_cell]
+            # pad_cells = self.pad_cells[nearest_cell[0]]
+            # pad_fill = sum(cell in self.occupied for cell in pad_cells) / len(pad_cells)
+            ahead, side = self._ahead_side(cell_x, cell_y)
+            # roby_nearest_empty_cell_view= [ahead / VIEWABLE_LEN, side / VIEWABLE_LEN, pad_fill]
+            roby_nearest_empty_cell_view = [ahead / VIEWABLE_LEN, side / VIEWABLE_LEN]
+            # same direction, scaled by DROPABLE_LEN and clipped, so the 0.3 - 0.55 m drop window is easy to tell apart
+            roby_nearest_empty_cell_drop = [max(-2.0, min(2.0, ahead / DROPABLE_LEN)),
+                                            max(-2.0, min(2.0, side / DROPABLE_LEN))]
+
 
         nearest_material = [0.0, 0.0, 0.0]
         if seeable_materials:
@@ -219,7 +307,7 @@ class RoverEnv(gymnasium.Env):
 
         prev_action_ = -1.0 if self.prev_action == None else self.prev_action / (N_ACTIONS - 1)
 
-        target_grid_occupancy = [ 1.0 if (i, j) in self.occupied else 0.0 for i in range(self.target_grid_size[0]) for j in range(self.target_grid_size[1])]           
+        target_grid_occupancy = [1.0 if (rect_id, i, j) in self.occupied else 0.0 for (rect_id, i, j) in self.target_grid]    
 
         completion_ratio = len(self.occupied) / len(self.target_grid)
 
@@ -228,8 +316,10 @@ class RoverEnv(gymnasium.Env):
             roby_heading_direction + 
             [roby_carrying, check_reachable_material] + 
             roby_material_zone_center + 
-            roby_target_pad_center + 
-            nearest_material + 
+            roby_target_pad_centers +
+            roby_nearest_empty_cell_view+
+            roby_nearest_empty_cell_drop+
+            nearest_material +
             [check_cell_not_occupied, prev_action_] + 
             target_grid_occupancy + [completion_ratio], dtype = np.float32)
         
@@ -246,6 +336,8 @@ class RoverEnv(gymnasium.Env):
 
         if action == FORWARD:
             old_x, old_y = self.roby.x, self.roby.y
+            # pick the goal pad BEFORE moving, so old and new distance are measured to the same pad
+            goal_cell = self._nearest_empty_cell()
 
             self.roby.forward()
             if not _check_is_inside((self.roby.x, self.roby.y), self.arena_info[0], self.arena_info[1]):
@@ -255,9 +347,10 @@ class RoverEnv(gymnasium.Env):
                 reward += STEP_OUT_ARENA
 
             else:
-                # carrying -> head for the target pad, empty -> head for the material zone
-                if self.roby.carry != None:
-                    goal_center, goal_half_lens = self.target_pad_info
+                # carrying -> head for the pad holding the nearest empty cell, empty -> head for the material zone
+                # (carrying with goal_cell None can't happen: the episode ends when every cell is filled)
+                if self.roby.carry != None and goal_cell != None:
+                    goal_center, goal_half_lens = self.target_pad_infos[goal_cell[0]]
                     move_toward, move_away = MOVE_TOWARD_TARGET_PAD, MOVE_AWAY_FROM_TARGET_PAD
                 else:
                     goal_center, goal_half_lens = self.material_zone_info
@@ -308,11 +401,18 @@ class RoverEnv(gymnasium.Env):
                     self.placed_materials.add(dropped_material)
 
                     reward += DROP_MATERIAL_SUCCESS
+                    """
+                    # did this block finish its pad?
+                    pad_id = target_cell_corr[0]
+                    if pad_id not in self.completed_pads and all(cell in self.occupied for cell in self.pad_cells[pad_id]):
+                        self.completed_pads.add(pad_id)
+                        reward += PAD_COMPLETE
+                    """
 
         self.prev_action = action
 
         check_terminate = len(self.occupied) == len(self.target_grid)
-        check_truncate = self.steps >= MAX_STEPS
+        check_truncate = self.steps >= self.max_steps
 
         if check_terminate: reward += COMPLETE
 
@@ -324,7 +424,10 @@ class RoverEnv(gymnasium.Env):
             "filled_tiles": len(self.occupied),  # train.py reads this key
             "total_cells": len(self.target_grid),
             "completion_ratio": len(self.occupied) / len(self.target_grid),
-            "carrying": self.roby.carry is not None
+            "carrying": self.roby.carry is not None,
+            # "pads_completed": len(self.completed_pads),
+            # "pads_partial": sum(1 for cells in self.pad_cells
+                                # if 0 < sum(cell in self.occupied for cell in cells) < len(cells))
         }
 
         return observation, reward, check_terminate, check_truncate, info
@@ -346,6 +449,7 @@ class RoverEnv(gymnasium.Env):
 
         self.occupied = set()
         self.placed_materials = set()
+        # self.completed_pads = set()
 
         self.roby = Rover(self.model, self.data)
 
