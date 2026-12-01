@@ -11,6 +11,7 @@ worth to mention:
   
 3. limitations  
     a. the limitations mentioned in layout.  
-    b. changong the layout means the eng.py code also need to change. 
-    c. *to be added*. 
+    b. changong the layout means the eng.py code also need to change.  
+    c. the rover can NAUWT avoid crossing the materials, this is something to be fixed.  
+    d. *to be added*
 
