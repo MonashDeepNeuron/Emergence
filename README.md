@@ -8,7 +8,8 @@ A rover picks up regolith material from a pile and dumps it on the build targets
 
 ```
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\activate
+pip install -r requirements.txt
 python -m scripts.train --run runs/ppo
 python -m scripts.evaluate runs/ppo --episodes 20 --seed 100
 ```
@@ -20,6 +21,22 @@ Training is 5M steps and takes about 2 hours. Python 3.13.5, run from the repo r
 Keys: arrows drive, Home stops, Space pauses, Backspace restarts, Enter next seed, Delete carry, End deposit.
 
 `--materials 27 --envs 8 --timesteps 2000000` trains on a small pile in about 12 minutes.
+
+## Files
+
+| File | What it has |
+|---|---|
+| `envs/env.py` | the Gymnasium env: observation, reward, episode end, camera memory |
+| `simulation/simulator.py` | builds the MuJoCo model, steps it, carry and deposit |
+| `simulation/robot.py` | rover model, wheel motors, camera view |
+| `simulation/material.py` | the regolith pile and the carry slots on the rover |
+| `simulation/task.py` | counts the materials by state and the deposited share |
+| `simulation/scenario.py` | random layout of bases, landing pad, roads, pile and rover |
+| `scripts/train.py` | PPO training with one worker process per env |
+| `scripts/evaluate.py` | runs a trained policy on seeded episodes |
+| `scripts/drive.py` | viewer with keyboard, scripted controller or policy driving |
+| `scripts/view_layout.py` | viewer for a layout |
+| `assets/world.xml` | ground, lights and sky |
 
 ## Training output
 
@@ -66,12 +83,12 @@ Observation (28 values). Vectors are in the rover frame and divided by the arena
 |---|---|
 | 0-3 | velocity and yaw rate |
 | 4-6 | gravity direction |
-| 7-9 | centre of the materials left that the camera sees |
+| 7-9 | centre of the materials left, last seen by the camera |
 | 10-13 | previous action |
 | 14 | carried share |
 | 15-17 | nearest seen target edge from the dump point, negative inside |
 | 18 | deposited share |
-| 19-21 | nearest material the camera sees |
+| 19-21 | nearest material last seen by the camera |
 | 22-24 | nearest arena edge |
 | 25-27 | materials in view, time since materials were seen, target seen |
 
