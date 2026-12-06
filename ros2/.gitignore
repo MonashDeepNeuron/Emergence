@@ -1,0 +1,23 @@
+# colcon build outputs
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# ROS / Gazebo runtime
+*.bag
+*.db3
+*.mcap
+core
+core.*
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- Simulated rover = the shared robot model + Gazebo-only extras. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="rover">
+  <xacro:include filename="$(find rover_description)/urdf/rover.urdf.xacro"/>
+  <xacro:include filename="$(find rover_gazebo)/urdf/rover.gazebo.xacro"/>
+</robot>

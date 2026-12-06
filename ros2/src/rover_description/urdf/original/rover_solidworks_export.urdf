@@ -1,0 +1,849 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="Rocker BogieV4.SLDASM">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.000374470349701506 4.04752811333786E-06 -0.0430131760936703"
+        rpy="0 0 0" />
+      <mass
+        value="2.86877622204603" />
+      <inertia
+        ixx="0.0163738056369387"
+        ixy="8.48638369284491E-07"
+        ixz="-2.1474608926415E-05"
+        iyy="0.0408237337102459"
+        iyz="1.47584000857995E-09"
+        izz="0.0555100924264794" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="rocker_left">
+    <inertial>
+      <origin
+        xyz="0.0128909850760943 0.0160411540706706 -0.00464032292982815"
+        rpy="0 0 0" />
+      <mass
+        value="0.171460685733427" />
+      <inertia
+        ixx="3.54549312798144E-05"
+        ixy="1.59079967894184E-08"
+        ixz="6.76255206843545E-05"
+        iyy="0.00085777245164771"
+        iyz="3.92550597487976E-08"
+        izz="0.000844593691632619" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_left.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_left.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_left"
+    type="revolute">
+    <origin
+      xyz="-1.8302762379907E-05 0.133680708406069 -0.0480000000000073"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="rocker_left" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="rocker_to_rocker_left">
+    <inertial>
+      <origin
+        xyz="-0.0445124537572712 0.0142780632733395 -0.0497864096690467"
+        rpy="0 0 0" />
+      <mass
+        value="0.128283551470204" />
+      <inertia
+        ixx="0.000240318700000323"
+        ixy="-1.35028114185321E-06"
+        ixz="-0.00020112274344271"
+        iyy="0.000421109295034841"
+        iyz="-1.51031472813175E-06"
+        izz="0.00019491969730902" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_rocker_left.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_rocker_left.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_to_rocker_left"
+    type="revolute">
+    <origin
+      xyz="-0.0799993434537527 0.032 -0.000324109500800099"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_left" />
+    <child
+      link="rocker_to_rocker_left" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="bl_wheel">
+    <inertial>
+      <origin
+        xyz="8.67171090490615E-09 -0.0320233937613827 -7.89309935814164E-09"
+        rpy="0 0 0" />
+      <mass
+        value="0.245992615684969" />
+      <inertia
+        ixx="0.000340790906823937"
+        ixy="3.05939049266472E-10"
+        ixz="8.02447317735014E-11"
+        iyy="0.000452566568906988"
+        iyz="1.54097621558649E-10"
+        izz="0.000340791134547502" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/bl_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/bl_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="bl_wheel"
+    type="continuous">
+    <origin
+      xyz="-0.126217844900861 0.10415 -0.141355716110029"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_rocker_left" />
+    <child
+      link="bl_wheel" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="rocker_to_bogie_left">
+    <inertial>
+      <origin
+        xyz="0.00207002556350555 0.0142068630369416 -0.0448576692273"
+        rpy="0 0 0" />
+      <mass
+        value="0.18349137745128" />
+      <inertia
+        ixx="0.000204411532898607"
+        ixy="6.10355404477483E-08"
+        ixz="-1.70403510145908E-05"
+        iyy="0.000757999862069263"
+        iyz="-1.32540288647E-06"
+        izz="0.000572844656011889" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_bogie_left.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_bogie_left.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_to_bogie_left"
+    type="revolute">
+    <origin
+      xyz="0.1012251276339 0.032 -0.0200262079571988"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_left" />
+    <child
+      link="rocker_to_bogie_left" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="fl_wheel">
+    <inertial>
+      <origin
+        xyz="-2.89325008395735E-10 -0.0320233937613834 6.28816372409691E-09"
+        rpy="0 0 0" />
+      <mass
+        value="0.245992615684966" />
+      <inertia
+        ixx="0.000340791021714891"
+        ixy="-1.59248058846737E-11"
+        ixz="-1.49610316856608E-10"
+        iyy="0.000452566568906986"
+        iyz="3.45072314975644E-10"
+        izz="0.000340791019656541" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/fl_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/fl_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="fl_wheel"
+    type="continuous">
+    <origin
+      xyz="0.119267236027895 0.1044834 -0.108744132762492"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_bogie_left" />
+    <child
+      link="fl_wheel" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="ml_wheel">
+    <inertial>
+      <origin
+        xyz="3.59639895641806E-08 -0.0320233937613821 -1.49503972118881E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.245992615684969" />
+      <inertia
+        ixx="0.00034079116955404"
+        ixy="-1.39175427906434E-10"
+        ixz="-5.94915575268714E-11"
+        iyy="0.000452566568906988"
+        iyz="2.64605399918113E-10"
+        izz="0.000340790871817399" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/ml_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/ml_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="ml_wheel"
+    type="continuous">
+    <origin
+      xyz="-0.108744132762492 0.1044834 -0.119267236027894"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_bogie_left" />
+    <child
+      link="ml_wheel" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="rocker_right">
+    <inertial>
+      <origin
+        xyz="0.01286029088049 -0.0160410378372393 -0.00472422993387296"
+        rpy="0 0 0" />
+      <mass
+        value="0.171461629650518" />
+      <inertia
+        ixx="3.6370996231718E-05"
+        ixy="-1.67142641264039E-08"
+        ixz="7.28940854531091E-05"
+        iyy="0.00085777555382037"
+        iyz="-3.93483993466149E-08"
+        izz="0.000843681058542275" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_right.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_right.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_right"
+    type="revolute">
+    <origin
+      xyz="-1.8302762385014E-05 -0.133668880256285 -0.0479999999999267"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="rocker_right" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="rocker_to_rocker_right">
+    <inertial>
+      <origin
+        xyz="-0.0477141224321438 -0.0142780640328196 -0.0467269552074983"
+        rpy="0 0 0" />
+      <mass
+        value="0.12828353720038" />
+      <inertia
+        ixx="0.000213257169226205"
+        ixy="1.44745459232609E-06"
+        ixz="-0.000202352655373022"
+        iyy="0.000421109274379231"
+        iyz="1.41746105179056E-06"
+        izz="0.000221981209421495" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_rocker_right.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_rocker_right.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_to_rocker_right"
+    type="revolute">
+    <origin
+      xyz="-0.0799997563241088 -0.0319999999999999 0.000197454002767716"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_right" />
+    <child
+      link="rocker_to_rocker_right" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="br_wheel">
+    <inertial>
+      <origin
+        xyz="-0.326895940497147 -0.0724684617759989 -0.106502871619786"
+        rpy="0 0 0" />
+      <mass
+        value="0.244200313777865" />
+      <inertia
+        ixx="0.000340718615609008"
+        ixy="9.81207259088327E-11"
+        ixz="1.19908715950763E-10"
+        iyy="0.000452484614421086"
+        iyz="-2.98000943386757E-10"
+        izz="0.000340718792738555" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/br_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/br_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="br_wheel"
+    type="continuous">
+    <origin
+      xyz="0.181092171610368 0 -0.0208831747113831"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_rocker_right" />
+    <child
+      link="br_wheel" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="rocker_to_bogie_right">
+    <inertial>
+      <origin
+        xyz="3.34765416909466E-05 -0.0142068643675439 -0.0449053931333726"
+        rpy="0 0 0" />
+      <mass
+        value="0.18349136632132" />
+      <inertia
+        ixx="0.000203625257388706"
+        ixy="-1.12233508199589E-09"
+        ixz="-2.73694524160209E-07"
+        iyy="0.000757999853008635"
+        iyz="1.32680705346243E-06"
+        izz="0.000573630915091469" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_bogie_right.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/rocker_to_bogie_right.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rocker_to_bogie_right"
+    type="revolute">
+    <origin
+      xyz="0.101092415286259 -0.0319999999999999 -0.0206857207086154"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_right" />
+    <child
+      link="rocker_to_bogie_right" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="fr_wheel">
+    <inertial>
+      <origin
+        xyz="-2.55072244437216E-08 0.0320233937613819 -1.92463396157805E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.24599261568497" />
+      <inertia
+        ixx="0.000340791033220257"
+        ixy="3.19327246341223E-11"
+        ixz="1.49089284123428E-10"
+        iyy="0.000452566568906989"
+        iyz="-3.1371471511794E-10"
+        izz="0.000340791008151182" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/fr_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/fr_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="fr_wheel"
+    type="continuous">
+    <origin
+      xyz="0.114211498245875 -0.1044834 -0.114042508164554"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_bogie_right" />
+    <child
+      link="fr_wheel" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="mr_wheel">
+    <inertial>
+      <origin
+        xyz="2.09312851495724E-08 0.032023393761382 2.41424443787192E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.24599261568497" />
+      <inertia
+        ixx="0.000340790987646035"
+        ixy="3.10826202489377E-10"
+        ixz="-1.45921583916034E-10"
+        iyy="0.000452566568906989"
+        iyz="-5.31485014401543E-11"
+        izz="0.000340791053725403" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/mr_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/mr_wheel.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="mr_wheel"
+    type="continuous">
+    <origin
+      xyz="-0.114042508164425 -0.1044834 -0.114211498245873"
+      rpy="0 0 0" />
+    <parent
+      link="rocker_to_bogie_right" />
+    <child
+      link="mr_wheel" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="LiDAR">
+    <inertial>
+      <origin
+        xyz="0.00099435 0.00028697 -0.058555"
+        rpy="0 0 0" />
+      <mass
+        value="0.29742" />
+      <inertia
+        ixx="0.0010566"
+        ixy="-1.1051E-09"
+        ixz="2.7926E-06"
+        iyy="0.00090567"
+        iyz="2.3972E-10"
+        izz="0.00029346" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/LiDAR.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/LiDAR.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LiDAR_joint"
+    type="fixed">
+    <origin
+      xyz="-0.00143243938242721 -0.000827070509520578 0.197567815153979"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="LiDAR" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="camera">
+    <inertial>
+      <origin
+        xyz="0.0062096 -0.00013872 -0.037879"
+        rpy="0 0 0" />
+      <mass
+        value="0.060121" />
+      <inertia
+        ixx="7.6353E-05"
+        ixy="2.056E-07"
+        ixz="-6.0642E-07"
+        iyy="5.8845E-05"
+        iyz="-5.4017E-07"
+        izz="2.198E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/camera.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://Rocker BogieV4.SLDASM/meshes/camera.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera_joint"
+    type="fixed">
+    <origin
+      xyz="0.14370100566098 0.0860051893019524 0.127499999999993"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="camera" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>

@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- Gazebo (gz-sim) extras for the rover: wheel friction, drive and joint-state plugins. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:property name="model" value="rover"/>
+
+  <xacro:macro name="wheel_friction" params="link">
+    <gazebo reference="${link}">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel_friction link="fl_wheel"/>
+  <xacro:wheel_friction link="ml_wheel"/>
+  <xacro:wheel_friction link="bl_wheel"/>
+  <xacro:wheel_friction link="fr_wheel"/>
+  <xacro:wheel_friction link="mr_wheel"/>
+  <xacro:wheel_friction link="br_wheel"/>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/${model}/joint_states</topic>
+    </plugin>
+
+    <!-- skid-steer: all six wheels driven; send geometry_msgs/Twist on /cmd_vel -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>fl_wheel_joint</left_joint>
+      <left_joint>ml_wheel_joint</left_joint>
+      <left_joint>bl_wheel_joint</left_joint>
+      <right_joint>fr_wheel_joint</right_joint>
+      <right_joint>mr_wheel_joint</right_joint>
+      <right_joint>br_wheel_joint</right_joint>
+      <wheel_separation>0.46</wheel_separation>
+      <wheel_radius>0.053</wheel_radius>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+      <topic>/${model}/cmd_vel</topic>
+      <odom_topic>/${model}/odom</odom_topic>
+      <tf_topic>/${model}/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+</robot>
