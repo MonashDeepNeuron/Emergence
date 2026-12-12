@@ -18,7 +18,7 @@ class RobotConfig:
     ground_clearance: float = 0.06
     wheel_friction: tuple = (1.0, 0.005, 0.0001)
     chassis_friction: tuple = (1.0, 0.005, 0.0001)
-    caster_friction: tuple = (0.0, 0.0, 0.0)
+    caster_friction: tuple = (0.0, 0.0, 0.0)  # slides freely
     max_wheel_speed: float = 6.0  # rad/s
     velocity_gain: float = 0.05
     torque_limit: float = 0.2  # Nm
@@ -62,6 +62,7 @@ def add_robot(spec, config):
         actuator.ctrlrange = [-config.max_wheel_speed, config.max_wheel_speed]
         actuator.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
         actuator.forcerange = [-config.torque_limit, config.torque_limit]
+    # ball at the back for balance
     body.add_geom(name="caster", type=mujoco.mjtGeom.mjGEOM_SPHERE,
                   pos=[-config.chassis_size[0] / 2, 0, config.caster_radius - config.body_height],
                   size=[config.caster_radius, 0, 0], mass=config.caster_mass,
@@ -119,6 +120,7 @@ class Robot:
         return float(self.rotation()[2, 2])  # cos of the tilt angle
 
     def in_view(self, points):
+        """which points the camera can see"""
         rotation = self.rotation()
         c = math.cos(self.config.camera_tilt)
         s = math.sin(self.config.camera_tilt)
@@ -130,6 +132,7 @@ class Robot:
         left = in_camera_frame[:, 1]
         up = in_camera_frame[:, 2]
         half_width, half_height = self.config.camera_tangents
+        # in front and inside the fov
         return (forward > 0) & (np.abs(left) <= half_width * forward) & (np.abs(up) <= half_height * forward)
 
     def wheel_speeds(self):

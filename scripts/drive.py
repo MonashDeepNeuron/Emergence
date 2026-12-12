@@ -10,7 +10,7 @@ import numpy as np
 from envs.env import EmergenceEnv
 from scripts.view_layout import follow_robot
 
-COMMAND_STEP = 0.1
+COMMAND_STEP = 0.1  # change per key press
 AUTO_TURN_GAIN = 1.5
 AUTO_TURN_LIMIT = 0.7
 AUTO_FORWARD = 0.8
@@ -18,6 +18,7 @@ AUTO_HEADING_WINDOW = 0.5  # rad
 
 
 def steer(robot, goal, reverse):
+    """wheel speeds to drive towards a goal"""
     x, y, _ = robot.position()
     heading = robot.yaw()
     if reverse:
@@ -34,6 +35,7 @@ def steer(robot, goal, reverse):
     return forward - turn, forward + turn
 
 
+# scripted controller that carries the pile to a target
 class Shuttle:
     def __init__(self, env, spread):
         self.env = env
@@ -47,6 +49,7 @@ class Shuttle:
         self.moved = np.zeros(env.sim.material.config.count, dtype=bool)
 
     def nearest_spot(self, target, x, y):
+        """closest spot on a target that fits the load"""
         centre_x, centre_y, half_x, half_y = target
         inset_x = half_x - self.spread
         inset_y = half_y - self.spread

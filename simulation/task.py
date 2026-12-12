@@ -16,6 +16,7 @@ class Task:
         self.update()
 
     def update(self):
+        """check where each piece of regolith is"""
         carried = self.material.carried()
         self.ever_carried |= carried
         inside = self.material.inside(self.footprints)
@@ -32,4 +33,5 @@ class Task:
         return {name: int(np.count_nonzero(self.states[name])) for name in STATES}
 
     def progress(self):
+        """share of the regolith deposited"""
         return np.count_nonzero(self.states["deposited"]) / self.material.config.count

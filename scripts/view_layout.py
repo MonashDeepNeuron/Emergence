@@ -41,6 +41,7 @@ def view(sim, animate):
         follow_robot(viewer, sim.robot)
         while viewer.is_running():
             started = time.perf_counter()
+            # keep stepping to show the pile fall
             if animate:
                 with viewer.lock():
                     sim.step([0, 0])

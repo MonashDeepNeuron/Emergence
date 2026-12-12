@@ -37,6 +37,7 @@ class Simulator:
                                     size=[DECAL_HALF_THICKNESS, DECAL_HALF_THICKNESS, DECAL_HALF_THICKNESS])
         add_robot(spec, robot_config)
         add_material(spec, material_config)
+        # let resting regolith sleep
         if sleep_tolerance is not None:
             spec.option.enableflags |= mujoco.mjtEnableBit.mjENBL_SLEEP
             spec.option.sleep_tolerance = sleep_tolerance
@@ -62,6 +63,7 @@ class Simulator:
                 self.model.geom_pos[geom] = x, y, DECAL_HEIGHT
                 self.model.geom_size[geom] = half_x, half_y, DECAL_HALF_THICKNESS
             else:
+                # hide the unused ones
                 self.model.geom_size[geom] = 0
         mujoco.mj_resetData(self.model, self.data)
         self.robot.place(scenario.agent_x, scenario.agent_y, scenario.agent_yaw)
@@ -86,6 +88,7 @@ class Simulator:
                 "residual_speed": self.material.residual_speed()}
 
     def carry(self, dist, allowed=None):
+        """pick up the nearest loose regolith"""
         carried = self.material.carried()
         pos = self.robot.position()
         dists = np.linalg.norm(self.material.positions()[:, :2] - pos[:2], axis=1)
@@ -106,6 +109,7 @@ class Simulator:
         self.material.unload(self.dump_point())
 
     def step(self, action):
+        """drive for one control step"""
         self.robot.drive(action)
         for _ in range(self.frame_skip):
             mujoco.mj_step(self.model, self.data)

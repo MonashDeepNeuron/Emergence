@@ -11,7 +11,8 @@ from simulation.task import Task
 OBSERVATION_SIZE = 25
 CAMERA_OBSERVATION_SIZE = OBSERVATION_SIZE + 3  # 3 camera flags
 TARGET_POINT_SPACING = 0.1  # Metres
-FAILURES = ("tipped", "out_of_bounds")
+FAILURES = ("tipped", "out_of_bounds")  # these get the penalty
+# action indices
 CARRY = 2
 DEPOSIT = 3
 
@@ -20,23 +21,23 @@ DEPOSIT = 3
 class TaskConfig:
     edge_margin: float = 0.3  # metres from the arena edge
     spawn_clearance: float = 0.5  # metres between things at the start
-    max_attempts: int = 1000
+    max_attempts: int = 1000  # tries for a layout
     carry_distance: float = 0.2  # Metres
-    carry_anywhere: bool = False
-    deposit_anywhere: bool = False
+    carry_anywhere: bool = False  # also pick up regolith on a target
+    deposit_anywhere: bool = False  # also dump outside a target
     deposit_margin: float = 0.08  # Metres inside the target
     deposit_share: float = 0.8  # share of regolith needed for success
-    deposit_bonus: float = 1.0
+    deposit_bonus: float = 1.0  # reward for success
     failure_penalty: float = 1.0
     approach_potential: float = 0.125  # reward for getting close to the pile
     haul_margin: float = 0.5  # Metres
-    carried_potential: float = 0.25
-    placed_potential: float = 0.5
+    carried_potential: float = 0.25  # reward for carrying regolith
+    placed_potential: float = 0.5  # reward for regolith on a target
     discount: float = 1.0
     tilt_limit: float = math.pi / 3  # 60 deg
     episode_time: float = 90.0  # seconds
     obs_clip: float = 5.0
-    full_view: bool = False
+    full_view: bool = False  # see everything without the camera
 
 
 def _rect_distances(point, rects):
@@ -52,6 +53,7 @@ def _nearest_edge(point, footprints):
     nearest = np.argmin(dists)
     centre = footprints[nearest, :2]
     half = footprints[nearest, 2:]
+    # closest point on that target
     edge = np.clip(point, centre - half, centre + half)
     if dists[nearest] < 0:
         # closest edge when inside the target
@@ -66,6 +68,7 @@ def _nearest_edge(point, footprints):
 def _to_arena_edge(point):
     """vector from a point to the nearest arena wall"""
     edge_point = point.copy()
+    # the axis closest to a wall
     axis = np.argmax(np.abs(point))
     if point[axis] >= 0:
         edge_point[axis] = ARENA_SIZE / 2
@@ -141,6 +144,7 @@ class EmergenceEnv(gym.Env):
         return [in_rover_frame[0] / ARENA_DIAGONAL, in_rover_frame[1] / ARENA_DIAGONAL, dist / ARENA_DIAGONAL]
 
     def _observation(self):
+        """the values the policy sees each step"""
         robot = self.sim.robot
         material = self.sim.material
         max_speed = robot.config.wheel_radius * robot.config.max_wheel_speed
@@ -197,7 +201,9 @@ class EmergenceEnv(gym.Env):
         materials_left = self.sim.material.positions()[self.task.remaining, :2]
         dists = np.linalg.norm(materials_left - self.sim.robot.position()[:2], axis=1)
         free_share = 1 - carried / len(self.sim.carry_slots)
+        # reward for getting closer to the regolith
         closeness = np.sum(1 - free_share * dists / ARENA_DIAGONAL)
+        # reward for taking the load to a target
         to_zone = self._deposit_zone_distance(self.sim.dump_point())
         trip_done = max(1 - to_zone / self.trip_length, 0)
         return {"reach": config.approach_potential * closeness / count,
@@ -251,6 +257,7 @@ class EmergenceEnv(gym.Env):
         self.prev_action = np.clip(action, -1, 1).astype(np.float32)
         # carry before deposit
         if self.prev_action[CARRY] > 0:
+            # skip regolith already on a target
             allowed = None
             if not self.config.carry_anywhere:
                 allowed = ~self.sim.material.inside(self.footprints)

@@ -20,12 +20,13 @@ class MaterialConfig:
     gap: float = 0.002  # Metres
     jitter: float = 0.00025
     settle_speed: float = 0.01  # Metres per second
-    settle_hold: float = 0.25
+    settle_hold: float = 0.25  # seconds of calm needed
     settle_timeout: float = 10.0  # seconds
-    rgba: tuple = (1.0, 1.0, 0.0, 1.0)
+    rgba: tuple = (1.0, 1.0, 0.0, 1.0)  # yellow
 
 
 def column_positions(config):
+    """positions of the regolith stacked in a column"""
     spacing = 2 * config.radius + config.gap
     cells = math.ceil(config.column_radius / spacing)
     positions = []
@@ -33,6 +34,7 @@ def column_positions(config):
     while len(positions) < config.count:
         offset = (layer % 2) * spacing / 2  # shift every second layer
         points = []
+        # keep the points inside the circle
         for x in range(-cells, cells + 1):
             for y in range(-cells, cells + 1):
                 point = (x * spacing + offset, y * spacing + offset)
@@ -50,6 +52,7 @@ def column_positions(config):
 
 
 def carry_slots(chassis_size, config):
+    """spots on top of the rover for carried regolith"""
     spacing = 2 * config.radius + config.gap
     # 13 x 8 slots by default
     count_x = int((chassis_size[0] + config.gap) // spacing)
@@ -61,7 +64,7 @@ def carry_slots(chassis_size, config):
             x = (i - (count_x - 1) / 2) * spacing
             y = (j - (count_y - 1) / 2) * spacing
             slots.append((x, y, height))
-    slots.sort(key=lambda slot: math.hypot(slot[0], slot[1]))
+    slots.sort(key=lambda slot: math.hypot(slot[0], slot[1]))  # fill from the middle
     return np.asarray(slots)
 
 
@@ -88,12 +91,14 @@ class Material:
         joints = [model.joint(f"material_{i}_free") for i in range(config.count)]
         self.qpos_starts = np.array([joint.qposadr[0] for joint in joints])
         self.dof_starts = np.array([joint.dofadr[0] for joint in joints])
+        # qpos and qvel indices of each piece of regolith
         self.position_ids = np.array([[start, start + 1, start + 2] for start in self.qpos_starts])
         self.linear_ids = np.array([[start, start + 1, start + 2] for start in self.dof_starts])
         self.angular_ids = np.array([[start + 3, start + 4, start + 5] for start in self.dof_starts])
         self.carry_eq_ids = np.array([model.equality(f"material_{i}_carry").id for i in range(config.count)])
 
     def _move_material(self, index, pos, keep_rotation=False):
+        """move one piece and stop it"""
         qpos = self.qpos_starts[index]
         dof = self.dof_starts[index]
         self.data.qpos[qpos:qpos + 3] = pos
@@ -116,6 +121,7 @@ class Material:
         return int(np.count_nonzero(self.carried()))
 
     def load(self, indices, pos, rotation, slots):
+        """put pieces in the carry slots"""
         for i, slot in zip(indices, slots):
             self._move_material(i, pos + rotation @ slot, keep_rotation=True)
             carry = self.carry_eq_ids[i]
@@ -123,8 +129,10 @@ class Material:
             self.data.eq_active[carry] = 1
 
     def unload(self, centre):
+        """drop the load in a column"""
         carried = self.carried()
         positions = self.positions()
+        # find what is already under the dump point
         from_centre = np.linalg.norm(positions[:, :2] - centre, axis=1)
         below = ~carried & (from_centre < self.config.column_radius + self.config.radius)
         # top of the regolith already there

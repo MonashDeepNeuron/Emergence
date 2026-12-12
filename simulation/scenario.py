@@ -10,7 +10,7 @@ BASE_HALVES = (0.65, 0.6)
 PAD_HALF = 0.65
 ROAD_HALF_WIDTH = 0.15
 BASE_COUNT = (2, 4)  # Min and max number of bases
-LAYOUTS = ("main_road", "hub", "tree")
+LAYOUTS = ("main_road", "hub", "tree")  # how the bases are joined up
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))  # +x, -x, +y, -y
 BASE_NAMES = [f"base_{i}" for i in range(BASE_COUNT[1])]
 PAD_NAME = "landing_pad"
@@ -54,11 +54,13 @@ def _road_rect(start, direction, length):
 
 
 def _square_beyond(start, direction, length, half_size):
+    """square at the far end of a road"""
     reach = length + half_size
     return start[0] + direction[0] * reach, start[1] + direction[1] * reach, half_size, half_size
 
 
 def _edge_point(rect, direction, offset=0.0):
+    """point on one side of a rectangle"""
     x, y, half_x, half_y = rect
     dx, dy = direction
     edge_x = x + dx * half_x
@@ -84,6 +86,7 @@ def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
                   bound, clearance, with_bend):
     """join a base or pad to parent with a road"""
     if with_bend:
+        # road with a corner in it
         room = _room_ahead(start, direction, bound)
         if room < clearance:
             return None
@@ -91,6 +94,7 @@ def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
         road = _unused_road(pieces)
         pieces[road] = _road_rect(start, direction, length)
         links.append((parent, road))
+        # turn left or right
         if rng.random() < 0.5:
             turn = (direction[1], direction[0])
         else:
@@ -100,6 +104,7 @@ def _attach_piece(rng, pieces, links, parent, start, direction, name, half_size,
         start = _edge_point(pieces[road], turn, to_far_end)
         parent = road
         direction = turn
+    # leave room for the base at the end
     room = _room_ahead(start, direction, bound) - 2 * half_size
     if room < clearance:
         return None
@@ -121,12 +126,14 @@ def _build_layout(rng, layout, others, bound, clearance):
     directions = [DIRECTIONS[i] for i in rng.permutation(len(DIRECTIONS))]
 
     if layout == "hub":
+        # every base joins the main base
         for (name, half_size), direction in zip(others, directions):
             start = _edge_point(pieces[main], direction)
             if not _attach_piece(rng, pieces, links, main, start, direction, name, half_size,
                                  bound, clearance, False):
                 return None
     elif layout == "main_road":
+        # bases sit along one long road
         direction = directions[0]
         start = _edge_point(pieces[main], direction)
         room = _room_ahead(start, direction, bound)
@@ -136,13 +143,16 @@ def _build_layout(rng, layout, others, bound, clearance):
         main_road = _unused_road(pieces)
         pieces[main_road] = _road_rect(start, direction, length)
         links.append((main, main_road))
+        # sometimes put one at the end of the road
         if rng.random() < 0.5:
             name, half_size = others.pop()
             pieces[name] = _square_beyond(start, direction, length, half_size)
             links.append((main_road, name))
         first_side = 1 if rng.random() < 0.5 else -1
+        # spread the rest along the road
         stretch = (length - 2 * ROAD_HALF_WIDTH) / max(len(others), 1)
         for i, (name, half_size) in enumerate(others):
+            # swap sides each time
             sign = first_side if i % 2 == 0 else -first_side
             side = (sign * direction[1], sign * direction[0])
             offset = -length / 2 + ROAD_HALF_WIDTH + stretch * (i + rng.random())
@@ -151,6 +161,7 @@ def _build_layout(rng, layout, others, bound, clearance):
                                  bound, clearance, False):
                 return None
     else:
+        # each base joins a random earlier one
         free_sides = {main: directions}
         for name, half_size in others:
             parent = list(free_sides)[rng.integers(len(free_sides))]
@@ -172,6 +183,7 @@ def _build_layout(rng, layout, others, bound, clearance):
 
 
 def _layout_fits(pieces, links, bound, clearance):
+    """check the layout is inside the arena with no overlaps"""
     for x, y, half_x, half_y in pieces.values():
         if abs(x) + half_x > bound or abs(y) + half_y > bound:
             return False
@@ -192,6 +204,7 @@ def _clear_of_targets(x, y, pieces, clearance):
 
 
 def generate_scenario(rng, edge_margin, spawn_clearance, max_attempts):
+    """random layout, pile spot and rover start"""
     bound = ARENA_SIZE / 2 - edge_margin  # Max x and y for spawning
 
     layout = LAYOUTS[rng.integers(len(LAYOUTS))]

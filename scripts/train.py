@@ -35,6 +35,7 @@ def new_episode():
 
 
 def track_episode(ep, reward, info):
+    """add one step to the episode stats"""
     ep["return"] += reward
     ep["length"] += 1
     for name, value in info["reward_terms"].items():
@@ -51,6 +52,7 @@ def mean_of(episodes, key):
 
 
 def log_episodes(logger, episodes):
+    """log the averages over the last episodes"""
     for outcome in OUTCOMES:
         count = 0
         for ep in episodes:
@@ -71,6 +73,7 @@ def log_episodes(logger, episodes):
         logger.record(f"terms/{name}", np.mean([e["terms"][name] for e in episodes]))
 
 
+# gets the next episode ready in the background
 class BackgroundReset(gym.Wrapper):
     def __init__(self, make_env):
         super().__init__(make_env())
@@ -86,6 +89,7 @@ class BackgroundReset(gym.Wrapper):
         self.thread.start()
 
     def reset(self, *, seed=None, options=None):
+        # wait for the spare env
         if self.thread is not None:
             self.thread.join()
         if seed is not None or options is not None or self.thread is None:
@@ -106,6 +110,7 @@ def policy_input(normalizer, obs):
 
 
 def rollout_worker(make_env, seed, pipe):
+    """run an env in its own process"""
     # one thread per worker
     torch.set_num_threads(1)
     torch.manual_seed(seed)
@@ -116,6 +121,7 @@ def rollout_worker(make_env, seed, pipe):
     ep = None
     pipe.send((env.observation_space, env.action_space, obs))
     while True:
+        # wait for new weights
         job = pipe.recv()
         if job is None:
             break
@@ -168,6 +174,7 @@ class RolloutWorkers(VecEnv):  # Only works with WorkerPPO
             process.start()
             self.processes.append(process)
             self.pipes.append(pipe)
+        # wait for every worker to be ready
         greetings = [pipe.recv() for pipe in self.pipes]
         observation_space, action_space, _ = greetings[0]
         self.first_observations = [greeting[2] for greeting in greetings]
@@ -215,6 +222,7 @@ class WorkerPPO(PPO):
 
     # adapted from collect_rollouts in sb3
     def collect_rollouts(self, env, callback, rollout_buffer, n_rollout_steps):
+        """get one rollout from every worker"""
         self.policy.set_training_mode(False)
         rollout_buffer.reset()
         callback.on_rollout_start()
@@ -225,6 +233,7 @@ class WorkerPPO(PPO):
             warm_up_observations = [rollout["observations"] for rollout, _, _ in warm_up]
             env.obs_rms.update(np.concatenate(warm_up_observations))
         rollouts, last_values, episodes = zip(*env.venv.rollout(weights, env, n_rollout_steps))
+        # stack the workers side by side
         data = {}
         for name in ROLLOUT_FIELDS:
             data[name] = np.stack([rollout[name] for rollout in rollouts], axis=1)
@@ -243,6 +252,7 @@ class WorkerPPO(PPO):
         env.obs_rms.update(data["observations"].reshape(-1, data["observations"].shape[-1]))
         rollout_buffer.compute_returns_and_advantage(torch.as_tensor(np.array(last_values)),
                                                      data["dones"][-1])
+        # log the finished episodes in order
         finished = []
         for worker_episodes in episodes:
             finished.extend(worker_episodes)
