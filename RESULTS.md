@@ -16,7 +16,17 @@ Timings are on a Ryzen 7 7800X3D.
 
 The policy takes 104 materials to a target in one trip. Without noise it is worse early on, 52/100 at 2M steps and 96/100 at 5M. Removing the full-rover obs change or the deposit margin drops training success from 95% to 5-41%. 27 materials: 20/20 after 2M steps.
 
-Camera observation, 3 seeds: 16, 12 and 14 of 20 without noise, 20, 19 and 20 with noise.
+Camera observation, 7 seeds:
+
+| Training seed | New seeds, no noise | New seeds, with noise |
+|---|---|---|
+| 0 | 16/20 | 20/20 |
+| 1 | 12/20 | 19/20 |
+| 2 | 14/20 | 20/20 |
+| 3 | 20/20 | 20/20 |
+| 4 | 18/20 | 20/20 |
+| 5 | 17/20 | 20/20 |
+| 6 | 19/20 | 20/20 |
 
 ## Speed
 
