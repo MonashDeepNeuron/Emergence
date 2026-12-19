@@ -1,0 +1,66 @@
+<mujoco model="layout_4pads_C">
+
+  <option timestep="0.005" gravity="0 0 -9.81"/>
+
+  <visual>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.6 0.6 0.6"/>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <default>
+    <!-- Visual-only markers: nothing collides with them -->
+    <default class="marker">
+      <geom type="box" contype="0" conaffinity="0" group="2" rgba="0.08 0.20 0.50 0.15"/>
+      <default class="stash">
+        <geom rgba="0.18 0.40 0.22 0.3"/>
+      </default>
+      <default class="bounds">
+        <geom rgba="0.5 0.5 0.5 0.05"/>
+      </default>
+    </default>
+    <default class="material">
+      <geom type="box" size="0.1 0.1 0.1" mass="1" rgba="0.22 0.22 0.24 1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="sun" pos="0 0 10" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="10 10 0.1" rgba="0.45 0.45 0.45 1"/>
+
+    <!-- Rover starts at the arena centre, facing north (+y). -->
+    <body name="rover" mocap="true" pos="0 0 0.08" quat="0.7071068 0 0 0.7071068">
+      <geom name="chassis" type="box" size="0.3 0.2 0.08" rgba="0.85 0.85 0.8 1"/>
+      <geom name="nose" type="box" size="0.04 0.04 0.02" pos="0.3 0 0.08"
+            contype="0" conaffinity="0" rgba="0.9 0.2 0.2 1"/>
+    </body>
+
+    <!-- Arena: x and y in [-5, 5]. -->
+    <geom name="arena" class="bounds" pos="0 0 0.001" size="5 5 0.001"/>
+
+    <!-- Material pile: x in [-2.7, -0.5], y in [-2.3, 2.3]. -->
+    <geom name="material_zone" class="stash" pos="-1.6 0 0.002" size="1.1 2.3 0.001"/>
+
+    <!-- Four pads arranged in two separated northern and southern groups, with mixed dimensions. -->
+    <!-- Total target cells: 52; material blocks: 72. -->
+    <!-- Pad 0: 4 x 4 cells = 16 tiles; x in [0.8, 1.6], y in [2.8, 3.6]. -->
+    <geom name="target_pad_0" class="marker" pos="1.2 3.2 0.002" size="0.4 0.4 0.001"/>
+
+    <!-- Pad 1: 5 x 3 cells = 15 tiles; x in [2.9, 3.9], y in [2.9, 3.5]. -->
+    <geom name="target_pad_1" class="marker" pos="3.4 3.2 0.002" size="0.5 0.3 0.001"/>
+
+    <!-- Pad 2: 3 x 3 cells = 9 tiles; x in [0.9, 1.5], y in [-3.5, -2.9]. -->
+    <geom name="target_pad_2" class="marker" pos="1.2 -3.2 0.002" size="0.3 0.3 0.001"/>
+
+    <!-- Pad 3: 4 x 3 cells = 12 tiles; x in [3.0, 3.8], y in [-3.5, -2.9]. -->
+    <geom name="target_pad_3" class="marker" pos="3.4 -3.2 0.002" size="0.4 0.3 0.001"/>
+
+    <camera name="overview" pos="0 -6 6" xyaxes="1 0 0 0 0.707 0.707"/>
+
+    <!-- Materials: 12 x 6 = 72 blocks on a 0.4 m grid. -->
+    <replicate count="12" offset="0 0.4 0" sep="_">
+      <replicate count="6" offset="0.4 0 0" sep="_">
+        <body name="mat" pos="-2.6 -2.2 0.1"><freejoint/><geom class="material"/></body>
+      </replicate>
+    </replicate>
+  </worldbody>
+</mujoco>
