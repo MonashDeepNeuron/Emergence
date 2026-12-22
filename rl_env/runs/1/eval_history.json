@@ -1,0 +1,1642 @@
+[
+ {
+  "timesteps": 250000,
+  "results": {
+   "layout_train_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 2289.6666666666665,
+    "picks": 10.333333333333334,
+    "failed_picks": 1159.0,
+    "drops": 10.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": -44.34204578770552
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3205.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 38.87742735576298
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 7214.0,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 77.98037902729635
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3646.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 51.67729657970202
+   },
+   "layout_train_4_1": {
+    "fill": 0.959349593495935,
+    "complete": 0.6666666666666666,
+    "length": 7154.333333333333,
+    "picks": 39.333333333333336,
+    "failed_picks": 2134.0,
+    "drops": 39.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -62.2149327295654
+   },
+   "layout_train_5_1": {
+    "fill": 0.7222222222222223,
+    "complete": 0.6666666666666666,
+    "length": 9252.333333333334,
+    "picks": 35.0,
+    "failed_picks": 0.0,
+    "drops": 34.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 27.708969625474577
+   },
+   "all": {
+    "fill": 0.8913730803974707,
+    "complete": 0.8333333333333334,
+    "picks": 33.611111111111114,
+    "failed_picks": 548.8333333333334,
+    "drops": 33.5,
+    "failed_drops": 0.0,
+    "length": 5460.277777777777,
+    "max_steps": 9398.666666666666,
+    "return": 14.9478490118275
+   }
+  }
+ },
+ {
+  "timesteps": 500000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1639.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 28.82372191803019
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3054.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.43536952173949
+   },
+   "layout_train_2_2": {
+    "fill": 0.9277777777777777,
+    "complete": 0.3333333333333333,
+    "length": 12229.0,
+    "picks": 56.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 55.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 37.67155548273491
+   },
+   "layout_train_3_1": {
+    "fill": 0.9797979797979798,
+    "complete": 0.3333333333333333,
+    "length": 5828.666666666667,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 32.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 32.52966068458857
+   },
+   "layout_train_4_1": {
+    "fill": 0.7723577235772359,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 32.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 31.666666666666668,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 7.041905755525811
+   },
+   "layout_train_5_1": {
+    "fill": 0.8125,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 40.0,
+    "failed_picks": 0.0,
+    "drops": 39.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 7.008993146327299
+   },
+   "all": {
+    "fill": 0.9154055801921656,
+    "complete": 0.4444444444444445,
+    "picks": 33.5,
+    "failed_picks": 0.0,
+    "drops": 32.94444444444444,
+    "failed_drops": 0.0,
+    "length": 7876.88888888889,
+    "max_steps": 9398.666666666666,
+    "return": 25.418534418157716
+   }
+  }
+ },
+ {
+  "timesteps": 750000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1647.3333333333333,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 28.809712773376603
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2998.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.68851280126885
+   },
+   "layout_train_2_2": {
+    "fill": 0.4444444444444445,
+    "complete": 0.3333333333333333,
+    "length": 12185.333333333334,
+    "picks": 27.333333333333332,
+    "failed_picks": 9402.0,
+    "drops": 26.666666666666668,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": -480.0034586892246
+   },
+   "layout_train_3_1": {
+    "fill": 0.888888888888889,
+    "complete": 0.3333333333333333,
+    "length": 5783.666666666667,
+    "picks": 29.666666666666668,
+    "failed_picks": 0.0,
+    "drops": 29.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 28.7712373522843
+   },
+   "layout_train_4_1": {
+    "fill": 0.4146341463414634,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 17.333333333333332,
+    "failed_picks": 6558.666666666667,
+    "drops": 17.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -342.7533389786851
+   },
+   "layout_train_5_1": {
+    "fill": 0.3958333333333333,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 20.0,
+    "failed_picks": 0.0,
+    "drops": 19.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": -32.70944186739178
+   },
+   "all": {
+    "fill": 0.6906334688346883,
+    "complete": 0.4444444444444445,
+    "picks": 22.222222222222218,
+    "failed_picks": 2660.1111111111113,
+    "drops": 21.833333333333332,
+    "failed_drops": 0.0,
+    "length": 7853.944444444445,
+    "max_steps": 9398.666666666666,
+    "return": -126.36612943472863
+   }
+  }
+ },
+ {
+  "timesteps": 1000000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1608.3333333333333,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 28.97560070005223
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3011.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.745019870204
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6851.666666666667,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 79.53747553274407
+   },
+   "layout_train_3_1": {
+    "fill": 0.9090909090909091,
+    "complete": 0.0,
+    "length": 7036.666666666667,
+    "picks": 31.0,
+    "failed_picks": 4055.0,
+    "drops": 30.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": -186.90853347480933
+   },
+   "layout_train_4_1": {
+    "fill": 0.7073170731707318,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 30.0,
+    "failed_picks": 0.0,
+    "drops": 29.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -1.8474482060244446
+   },
+   "layout_train_5_1": {
+    "fill": 0.5,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 25.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": -26.659202957210596
+   },
+   "all": {
+    "fill": 0.8527346637102734,
+    "complete": 0.5,
+    "picks": 30.833333333333332,
+    "failed_picks": 675.8333333333334,
+    "drops": 30.333333333333332,
+    "failed_drops": 0.0,
+    "length": 7169.5,
+    "max_steps": 9398.666666666666,
+    "return": -11.192848089174012
+   }
+  }
+ },
+ {
+  "timesteps": 1250000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1589.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.06005405318866
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2943.3333333333335,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.93957154402168
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6698.666666666667,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 80.08229404593423
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3538.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 52.46827512368393
+   },
+   "layout_train_4_1": {
+    "fill": 0.7317073170731708,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 31.0,
+    "failed_picks": 7643.333333333333,
+    "drops": 30.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -383.42609304032294
+   },
+   "layout_train_5_1": {
+    "fill": 0.8402777777777778,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 41.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 40.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 7.306131240744577
+   },
+   "all": {
+    "fill": 0.928664182475158,
+    "complete": 0.6666666666666666,
+    "picks": 34.05555555555556,
+    "failed_picks": 1273.888888888889,
+    "drops": 33.72222222222222,
+    "failed_drops": 0.0,
+    "length": 6546.444444444445,
+    "max_steps": 9398.666666666666,
+    "return": -29.09496117212498
+   }
+  }
+ },
+ {
+  "timesteps": 1500000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1600.3333333333333,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.06700621902449
+   },
+   "layout_train_2_1": {
+    "fill": 0.9305555555555555,
+    "complete": 0.6666666666666666,
+    "length": 4228.0,
+    "picks": 22.666666666666668,
+    "failed_picks": 0.0,
+    "drops": 22.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 26.437868935406254
+   },
+   "layout_train_2_2": {
+    "fill": 0.9611111111111111,
+    "complete": 0.0,
+    "length": 14888.666666666666,
+    "picks": 58.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 57.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 33.20750645559408
+   },
+   "layout_train_3_1": {
+    "fill": 0.8181818181818182,
+    "complete": 0.6666666666666666,
+    "length": 6227.666666666667,
+    "picks": 27.333333333333332,
+    "failed_picks": 0.0,
+    "drops": 27.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 24.493774817005512
+   },
+   "layout_train_4_1": {
+    "fill": 0.8617886178861789,
+    "complete": 0.3333333333333333,
+    "length": 9100.333333333334,
+    "picks": 36.0,
+    "failed_picks": 0.0,
+    "drops": 35.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 22.719465395029673
+   },
+   "layout_train_5_1": {
+    "fill": 0.7916666666666666,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 39.0,
+    "failed_picks": 0.0,
+    "drops": 38.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 2.8635117458649
+   },
+   "all": {
+    "fill": 0.8938839615668885,
+    "complete": 0.4444444444444444,
+    "picks": 33.05555555555555,
+    "failed_picks": 0.0,
+    "drops": 32.55555555555556,
+    "failed_drops": 0.0,
+    "length": 8333.833333333334,
+    "max_steps": 9398.666666666666,
+    "return": 23.13152226132082
+   }
+  }
+ },
+ {
+  "timesteps": 1750000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1597.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.053409500234284
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3111.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.21408310983429
+   },
+   "layout_train_2_2": {
+    "fill": 0.7222222222222222,
+    "complete": 0.0,
+    "length": 14888.666666666666,
+    "picks": 44.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 43.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 1.2326579628850667
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 5292.666666666667,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 43.61644635142223
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4986.666666666667,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.57741909558349
+   },
+   "layout_train_5_1": {
+    "fill": 0.7638888888888888,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 37.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 36.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 0.6371944549191281
+   },
+   "all": {
+    "fill": 0.9143518518518517,
+    "complete": 0.6666666666666666,
+    "picks": 32.5,
+    "failed_picks": 0.0,
+    "drops": 32.166666666666664,
+    "failed_drops": 0.0,
+    "length": 7305.666666666667,
+    "max_steps": 9398.666666666666,
+    "return": 29.38853507914641
+   }
+  }
+ },
+ {
+  "timesteps": 2000000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1582.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.12818720122384
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3032.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.50507866611284
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 8789.0,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 70.29087905483395
+   },
+   "layout_train_3_1": {
+    "fill": 0.8282828282828283,
+    "complete": 0.3333333333333333,
+    "length": 5788.666666666667,
+    "picks": 28.0,
+    "failed_picks": 0.0,
+    "drops": 27.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 22.277046462274967
+   },
+   "layout_train_4_1": {
+    "fill": 0.8130081300813008,
+    "complete": 0.3333333333333333,
+    "length": 8689.333333333334,
+    "picks": 34.0,
+    "failed_picks": 0.0,
+    "drops": 33.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 21.311264358817812
+   },
+   "layout_train_5_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6561.666666666667,
+    "picks": 48.0,
+    "failed_picks": 0.0,
+    "drops": 48.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 69.69330555180396
+   },
+   "all": {
+    "fill": 0.9402151597273548,
+    "complete": 0.7777777777777778,
+    "picks": 34.833333333333336,
+    "failed_picks": 0.0,
+    "drops": 34.61111111111111,
+    "failed_drops": 0.0,
+    "length": 5740.444444444444,
+    "max_steps": 9398.666666666666,
+    "return": 42.034293549177896
+   }
+  }
+ },
+ {
+  "timesteps": 2250000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1573.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.132323931121174
+   },
+   "layout_train_2_1": {
+    "fill": 0.875,
+    "complete": 0.6666666666666666,
+    "length": 4084.3333333333335,
+    "picks": 21.0,
+    "failed_picks": 0.0,
+    "drops": 21.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 24.60699139167691
+   },
+   "layout_train_2_2": {
+    "fill": 0.9888888888888889,
+    "complete": 0.6666666666666666,
+    "length": 10010.333333333334,
+    "picks": 59.666666666666664,
+    "failed_picks": 2323.3333333333335,
+    "drops": 59.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": -54.962388209691625
+   },
+   "layout_train_3_1": {
+    "fill": 0.7272727272727272,
+    "complete": 0.0,
+    "length": 7036.666666666667,
+    "picks": 25.0,
+    "failed_picks": 596.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": -20.906153346803567
+   },
+   "layout_train_4_1": {
+    "fill": 0.7560975609756099,
+    "complete": 0.3333333333333333,
+    "length": 9051.666666666666,
+    "picks": 31.666666666666668,
+    "failed_picks": 2665.0,
+    "drops": 31.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -115.678693851196
+   },
+   "layout_train_5_1": {
+    "fill": 0.736111111111111,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 36.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 35.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 1.0400483684595043
+   },
+   "all": {
+    "fill": 0.8472283813747228,
+    "complete": 0.4444444444444444,
+    "picks": 31.444444444444443,
+    "failed_picks": 930.7222222222223,
+    "drops": 30.944444444444446,
+    "failed_drops": 0.0,
+    "length": 7619.0,
+    "max_steps": 9398.666666666666,
+    "return": -22.794645286072267
+   }
+  }
+ },
+ {
+  "timesteps": 2500000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1578.3333333333333,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.102746797566038
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2942.3333333333335,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.92613677494824
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 7697.0,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 75.58234623873177
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3543.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 52.05515108687003
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 7132.333333333333,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 52.19942282845529
+   },
+   "layout_train_5_1": {
+    "fill": 0.5694444444444444,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 27.333333333333332,
+    "failed_picks": 0.0,
+    "drops": 27.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": -1.3136882966999188
+   },
+   "all": {
+    "fill": 0.9282407407407408,
+    "complete": 0.8333333333333334,
+    "picks": 33.38888888888889,
+    "failed_picks": 0.0,
+    "drops": 33.38888888888889,
+    "failed_drops": 0.0,
+    "length": 6141.88888888889,
+    "max_steps": 9398.666666666666,
+    "return": 41.25868590497858
+   }
+  }
+ },
+ {
+  "timesteps": 2750000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1580.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.091787801502722
+   },
+   "layout_train_2_1": {
+    "fill": 0.9861111111111112,
+    "complete": 0.6666666666666666,
+    "length": 4092.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 23.666666666666668,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 30.155608117285265
+   },
+   "layout_train_2_2": {
+    "fill": 0.9944444444444445,
+    "complete": 0.6666666666666666,
+    "length": 14325.0,
+    "picks": 59.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 59.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 47.09748644494558
+   },
+   "layout_train_3_1": {
+    "fill": 0.9393939393939394,
+    "complete": 0.6666666666666666,
+    "length": 6131.0,
+    "picks": 31.333333333333332,
+    "failed_picks": 0.0,
+    "drops": 31.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 35.46014980182391
+   },
+   "layout_train_4_1": {
+    "fill": 0.42276422764227645,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 17.333333333333332,
+    "failed_picks": 0.0,
+    "drops": 17.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -12.266689853037102
+   },
+   "layout_train_5_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 8876.666666666666,
+    "picks": 32.0,
+    "failed_picks": 0.0,
+    "drops": 32.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 32.70998767763958
+   },
+   "all": {
+    "fill": 0.834896731543073,
+    "complete": 0.611111111111111,
+    "picks": 29.88888888888889,
+    "failed_picks": 0.0,
+    "drops": 29.777777777777782,
+    "failed_drops": 0.0,
+    "length": 7592.888888888888,
+    "max_steps": 9398.666666666666,
+    "return": 27.04138833169333
+   }
+  }
+ },
+ {
+  "timesteps": 3000000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1567.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.140694941429587
+   },
+   "layout_train_2_1": {
+    "fill": 0.9166666666666666,
+    "complete": 0.0,
+    "length": 6444.666666666667,
+    "picks": 23.0,
+    "failed_picks": 0.0,
+    "drops": 22.0,
+    "failed_drops": 2383.0,
+    "max_steps": 6444.666666666667,
+    "return": -111.49551352505303
+   },
+   "layout_train_2_2": {
+    "fill": 0.9777777777777777,
+    "complete": 0.0,
+    "length": 14888.666666666666,
+    "picks": 59.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 58.666666666666664,
+    "failed_drops": 7106.666666666667,
+    "max_steps": 14888.666666666666,
+    "return": -323.51050391935433
+   },
+   "layout_train_3_1": {
+    "fill": 0.8787878787878789,
+    "complete": 0.0,
+    "length": 7036.666666666667,
+    "picks": 29.333333333333332,
+    "failed_picks": 2831.6666666666665,
+    "drops": 29.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": -122.57514492821656
+   },
+   "layout_train_4_1": {
+    "fill": 0.7560975609756099,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 32.0,
+    "failed_picks": 0.0,
+    "drops": 31.0,
+    "failed_drops": 5673.333333333333,
+    "max_steps": 10551.333333333334,
+    "return": -280.85806698374967
+   },
+   "layout_train_5_1": {
+    "fill": 0.8055555555555555,
+    "complete": 0.0,
+    "length": 13958.0,
+    "picks": 39.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 38.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 5.2365164931525285
+   },
+   "all": {
+    "fill": 0.8891475732939148,
+    "complete": 0.16666666666666666,
+    "picks": 33.05555555555556,
+    "failed_picks": 471.9444444444444,
+    "drops": 32.388888888888886,
+    "failed_drops": 2527.1666666666665,
+    "length": 9074.5,
+    "max_steps": 9398.666666666666,
+    "return": -134.0103363202986
+   }
+  }
+ },
+ {
+  "timesteps": 3250000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1577.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.122192709693476
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2925.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.97022264523841
+   },
+   "layout_train_2_2": {
+    "fill": 0.7111111111111111,
+    "complete": 0.0,
+    "length": 14888.666666666666,
+    "picks": 43.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 42.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 5.855865192945919
+   },
+   "layout_train_3_1": {
+    "fill": 0.98989898989899,
+    "complete": 0.6666666666666666,
+    "length": 4728.666666666667,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 32.666666666666664,
+    "failed_drops": 1263.0,
+    "max_steps": 7036.666666666667,
+    "return": -21.147717696061008
+   },
+   "layout_train_4_1": {
+    "fill": 0.991869918699187,
+    "complete": 0.6666666666666666,
+    "length": 6768.333333333333,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 40.666666666666664,
+    "failed_drops": 1906.3333333333333,
+    "max_steps": 10551.333333333334,
+    "return": -45.59413483211252
+   },
+   "layout_train_5_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6224.666666666667,
+    "picks": 48.0,
+    "failed_picks": 0.0,
+    "drops": 48.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 71.1995192849986
+   },
+   "all": {
+    "fill": 0.9488133366182147,
+    "complete": 0.7222222222222222,
+    "picks": 34.11111111111111,
+    "failed_picks": 0.0,
+    "drops": 33.83333333333333,
+    "failed_drops": 528.2222222222222,
+    "length": 6185.5,
+    "max_steps": 9398.666666666666,
+    "return": 13.23432455078381
+   }
+  }
+ },
+ {
+  "timesteps": 3500000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1577.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.114697272331266
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2932.0,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.946062913107546
+   },
+   "layout_train_2_2": {
+    "fill": 0.8555555555555555,
+    "complete": 0.6666666666666666,
+    "length": 12201.333333333334,
+    "picks": 51.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 51.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 42.39681550721816
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4050.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 49.64105051798928
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4874.666666666667,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.952181686845925
+   },
+   "layout_train_5_1": {
+    "fill": 0.9375,
+    "complete": 0.6666666666666666,
+    "length": 8842.666666666666,
+    "picks": 45.0,
+    "failed_picks": 0.0,
+    "drops": 45.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 55.979136860346266
+   },
+   "all": {
+    "fill": 0.9655092592592593,
+    "complete": 0.8888888888888888,
+    "picks": 34.88888888888889,
+    "failed_picks": 0.0,
+    "drops": 34.88888888888889,
+    "failed_drops": 0.0,
+    "length": 5746.444444444444,
+    "max_steps": 9398.666666666666,
+    "return": 46.67165745963974
+   }
+  }
+ },
+ {
+  "timesteps": 3750000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1589.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.089113495983298
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3032.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.6693816672466
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 7298.666666666667,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 77.92436687421306
+   },
+   "layout_train_3_1": {
+    "fill": 0.9797979797979798,
+    "complete": 0.6666666666666666,
+    "length": 5417.666666666667,
+    "picks": 32.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 32.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 37.63133826635444
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 5094.333333333333,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.118644712925
+   },
+   "layout_train_5_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6260.0,
+    "picks": 48.0,
+    "failed_picks": 0.0,
+    "drops": 48.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 71.07680927973614
+   },
+   "all": {
+    "fill": 0.9966329966329965,
+    "complete": 0.9444444444444443,
+    "picks": 36.77777777777778,
+    "failed_picks": 0.0,
+    "drops": 36.72222222222222,
+    "failed_drops": 0.0,
+    "length": 4782.166666666667,
+    "max_steps": 9398.666666666666,
+    "return": 52.91827571607643
+   }
+  }
+ },
+ {
+  "timesteps": 4000000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1591.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.070289334570408
+   },
+   "layout_train_2_1": {
+    "fill": 0.9166666666666666,
+    "complete": 0.3333333333333333,
+    "length": 5274.333333333333,
+    "picks": 22.666666666666668,
+    "failed_picks": 0.0,
+    "drops": 22.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 18.22790433674042
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 8839.0,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 71.90287281931778
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3353.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 52.92436625332693
+   },
+   "layout_train_4_1": {
+    "fill": 0.5447154471544716,
+    "complete": 0.0,
+    "length": 10551.333333333334,
+    "picks": 23.333333333333332,
+    "failed_picks": 0.0,
+    "drops": 22.333333333333332,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": -11.350304070328589
+   },
+   "layout_train_5_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 8833.333333333334,
+    "picks": 32.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 32.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 31.386254785401366
+   },
+   "all": {
+    "fill": 0.8546747967479674,
+    "complete": 0.6666666666666666,
+    "picks": 31.05555555555556,
+    "failed_picks": 0.0,
+    "drops": 30.722222222222225,
+    "failed_drops": 0.0,
+    "length": 6407.166666666667,
+    "max_steps": 9398.666666666666,
+    "return": 32.02689724317139
+   }
+  }
+ },
+ {
+  "timesteps": 4250000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1585.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.103720010555026
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2905.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 40.02138323374562
+   },
+   "layout_train_2_2": {
+    "fill": 0.7944444444444446,
+    "complete": 0.3333333333333333,
+    "length": 14519.333333333334,
+    "picks": 48.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 47.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 21.757007119089284
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3193.0,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 53.69404818447541
+   },
+   "layout_train_4_1": {
+    "fill": 0.983739837398374,
+    "complete": 0.6666666666666666,
+    "length": 6924.333333333333,
+    "picks": 40.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 40.333333333333336,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 48.37468084091498
+   },
+   "layout_train_5_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 6242.666666666667,
+    "picks": 48.0,
+    "failed_picks": 0.0,
+    "drops": 48.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 71.17349698811847
+   },
+   "all": {
+    "fill": 0.9630307136404698,
+    "complete": 0.8333333333333334,
+    "picks": 34.833333333333336,
+    "failed_picks": 0.0,
+    "drops": 34.666666666666664,
+    "failed_drops": 0.0,
+    "length": 5895.11111111111,
+    "max_steps": 9398.666666666666,
+    "return": 44.02072272948313
+   }
+  }
+ },
+ {
+  "timesteps": 4500000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1579.6666666666667,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.11419535272628
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2936.3333333333335,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.97386249929501
+   },
+   "layout_train_2_2": {
+    "fill": 0.9111111111111111,
+    "complete": 0.0,
+    "length": 14888.666666666666,
+    "picks": 55.666666666666664,
+    "failed_picks": 0.0,
+    "drops": 54.666666666666664,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 22.12694338187116
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3846.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 51.57235652544906
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4863.0,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.90431822616958
+   },
+   "layout_train_5_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 8864.0,
+    "picks": 32.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 32.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 31.29687434750203
+   },
+   "all": {
+    "fill": 0.9296296296296297,
+    "complete": 0.7777777777777778,
+    "picks": 33.5,
+    "failed_picks": 0.0,
+    "drops": 33.27777777777778,
+    "failed_drops": 0.0,
+    "length": 6163.0,
+    "max_steps": 9398.666666666666,
+    "return": 39.49809172216886
+   }
+  }
+ },
+ {
+  "timesteps": 4750000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1571.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.128481526648102
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2919.6666666666665,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 39.953525740841656
+   },
+   "layout_train_2_2": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 13277.333333333334,
+    "picks": 60.0,
+    "failed_picks": 0.0,
+    "drops": 60.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 56.619624933149886
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3188.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 53.73627023707328
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4842.666666666667,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.98440312750041
+   },
+   "layout_train_5_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 8809.333333333334,
+    "picks": 32.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 32.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 32.94433676910307
+   },
+   "all": {
+    "fill": 0.9444444444444445,
+    "complete": 0.9444444444444445,
+    "picks": 34.22222222222222,
+    "failed_picks": 0.0,
+    "drops": 34.166666666666664,
+    "failed_drops": 0.0,
+    "length": 5768.055555555556,
+    "max_steps": 9398.666666666666,
+    "return": 45.89444038905273
+   }
+  }
+ },
+ {
+  "timesteps": 5000000,
+  "results": {
+   "layout_train_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 1581.0,
+    "picks": 15.0,
+    "failed_picks": 0.0,
+    "drops": 15.0,
+    "failed_drops": 0.0,
+    "max_steps": 3512.6666666666665,
+    "return": 29.10598796626766
+   },
+   "layout_train_2_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 2899.3333333333335,
+    "picks": 24.0,
+    "failed_picks": 0.0,
+    "drops": 24.0,
+    "failed_drops": 0.0,
+    "max_steps": 6444.666666666667,
+    "return": 40.02127909942953
+   },
+   "layout_train_2_2": {
+    "fill": 0.8166666666666668,
+    "complete": 0.6666666666666666,
+    "length": 11693.666666666666,
+    "picks": 49.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 49.0,
+    "failed_drops": 0.0,
+    "max_steps": 14888.666666666666,
+    "return": 39.71541445195917
+   },
+   "layout_train_3_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 3194.3333333333335,
+    "picks": 33.0,
+    "failed_picks": 0.0,
+    "drops": 33.0,
+    "failed_drops": 0.0,
+    "max_steps": 7036.666666666667,
+    "return": 53.6979484547816
+   },
+   "layout_train_4_1": {
+    "fill": 1.0,
+    "complete": 1.0,
+    "length": 4841.333333333333,
+    "picks": 41.0,
+    "failed_picks": 0.0,
+    "drops": 41.0,
+    "failed_drops": 0.0,
+    "max_steps": 10551.333333333334,
+    "return": 62.977981353257576
+   },
+   "layout_train_5_1": {
+    "fill": 0.6666666666666666,
+    "complete": 0.6666666666666666,
+    "length": 8772.666666666666,
+    "picks": 32.333333333333336,
+    "failed_picks": 0.0,
+    "drops": 32.0,
+    "failed_drops": 0.0,
+    "max_steps": 13958.0,
+    "return": 32.07734752997117
+   },
+   "all": {
+    "fill": 0.9138888888888889,
+    "complete": 0.8888888888888888,
+    "picks": 32.44444444444445,
+    "failed_picks": 0.0,
+    "drops": 32.333333333333336,
+    "failed_drops": 0.0,
+    "length": 5497.055555555555,
+    "max_steps": 9398.666666666666,
+    "return": 42.93265980927779
+   }
+  }
+ }
+]

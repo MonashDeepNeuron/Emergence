@@ -1,0 +1,26 @@
+{
+  "started": "2026-12-19T04:53:39",
+  "timesteps": 5000000,
+  "device": "auto",
+  "train_layouts": [
+    "assets/layout_train_1.xml",
+    "assets/layout_train_2_1.xml",
+    "assets/layout_train_2_2.xml",
+    "assets/layout_train_3_1.xml",
+    "assets/layout_train_4_1.xml",
+    "assets/layout_train_5_1.xml"
+  ],
+  "n_envs": 16,
+  "ppo": {
+    "n_steps": 512,
+    "batch_size": 512,
+    "n_epochs": 5,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.01,
+    "clip_range": 0.2,
+    "target_kl": 0.03
+  },
+  "extractor_params": 131352
+}
