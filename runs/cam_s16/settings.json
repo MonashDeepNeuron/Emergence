@@ -1,0 +1,8 @@
+{
+ "run": "runs/cam_s16",
+ "timesteps": 5000000,
+ "envs": 16,
+ "seed": 16,
+ "checkpoint": 1000000,
+ "materials": 125
+}

@@ -22,6 +22,15 @@ Keys: arrows drive, Home stops, Space pauses, Backspace restarts, Enter next see
 
 `--materials 27 --envs 8 --timesteps 2000000` trains on a small pile in about 12 minutes.
 
+## Trained policies
+
+`runs/cam_s14` to `runs/cam_s18` are trained with the camera observation, 5M steps each. The number is the training seed in RESULTS.md.
+
+```
+python -m scripts.evaluate runs/cam_s14 --episodes 20 --seed 100
+python -m scripts.drive --policy runs/cam_s14
+```
+
 ## Files
 
 | File | What it has |
@@ -128,7 +137,7 @@ Each seed picks the layout of each episode (road/base/landing pad/rover/regolith
 
 ## Known issues / not done
 
-- camera policy is worse without noise (42/60, 59/60 with noise): it spins in place, leaves the arena or only deposits part of the load
+- camera policy is worse without noise (297/380, 374/380 with noise): it spins in place, leaves the arena or only deposits part of the load
 - `scripts.train` can't turn the camera off, so the `full_view` results can't be rerun
 - camera mount and tilt are placeholders, no occlusion or range limit
 - placeholder rover with direct carry and deposit
