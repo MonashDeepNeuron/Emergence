@@ -7,6 +7,7 @@ A rover picks up regolith material from a pile and dumps it on the build targets
 ## Quick start
 
 ```
+cd rl_env
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -14,7 +15,7 @@ python -m scripts.train --run runs/ppo
 python -m scripts.evaluate runs/ppo --episodes 20 --seed 100
 ```
 
-Training is 5M steps and takes about 2 hours. Python 3.13.5, run from the repo root.
+Training is 5M steps and takes about 2 hours. Python 3.13.5, run from `rl_env`.
 
 `python -m scripts.drive --policy runs/ppo` shows the policy in the viewer. `python -m scripts.drive` drives the robot by keyboard, `--auto` runs a scripted controller. `python -m scripts.view_layout --seed 0` shows a layout (`--no-settle` to watch the pile fall). On mac the viewers need `mjpython`.
 
